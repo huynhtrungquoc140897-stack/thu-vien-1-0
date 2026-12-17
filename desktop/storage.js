@@ -1,0 +1,107 @@
+// Windows host. Only the installed copy connects to the local data file.
+let outstanding = null, locked = false, lastId = 0;
+const host = window.chrome && window.chrome.webview;
+function newId() {
+ lastId = Math.max(Date.now(), lastId + 1);
+ while (data.some(x => x.id === lastId)) lastId++;
+ return lastId;
+}
+function encodeState(){
+ return JSON.stringify({version:2,records:data,catalog:[...catalog.values()],
+    readers:[...readers.values()],created:new Date().toISOString(),lastBackup});
+}
+function applyState(x){
+ const checkedState=readBackup(x);
+ data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;
+ lastBackup=typeof x.lastBackup==='string'?x.lastBackup:'Chưa tạo bản sao';
+}
+function saving(value){
+ const panel=$('saving');
+ panel.hidden=!value;
+ document.querySelector('.app').inert=value;
+ $('dialog').inert=value;
+}
+function callHost(cmd,content=''){
+ if(outstanding || !host) return Promise.reject(Error('Không kết nối được với bộ lưu dữ liệu.'));
+ return new Promise((resolve,reject)=>{
+  outstanding={resolve,reject};saving(true);
+  try{host.postMessage(cmd+'\n'+content)}
+  catch(ex){outstanding=null;saving(false);reject(ex)}
+ });
+}
+if(host)host.addEventListener('message',ev=>{
+ if(!outstanding || typeof ev.data!=='string')return;
+ const done=outstanding;outstanding=null;saving(false);
+ if(ev.data.startsWith('OK\n'))done.resolve(ev.data.slice(3));
+ else done.reject(Error(ev.data.slice(4)||'Không lưu được dữ liệu.'));
+});
+function warn(msg){
+ modal('Thông báo',msg,()=>{},'Đóng');
+ $('cancel').hidden=true;
+}
+async function commitEdit(edit,success){
+ if(outstanding||locked)return;
+ const previous=encodeState();
+ try{
+  edit();
+  const raw=encodeState();
+  readBackup(JSON.parse(raw));
+  await callHost('save',raw);
+ }catch(error){
+  applyState(JSON.parse(previous));checked.clear();render();
+  warn('Thay đổi chưa được lưu. Dữ liệu cũ vẫn được giữ nguyên. '+error.message);
+  return;
+ }
+ success();
+}
+async function saveBackup(){
+ try{
+  const stamp=fmt(day())+' '+nowTime();
+  const value=JSON.parse(encodeState());value.lastBackup=stamp;
+  if(await callHost('backup',JSON.stringify(value))!=='saved')return;
+  await commitEdit(()=>{lastBackup=stamp},()=>{render();notify('Đã tạo bản sao lưu.')});
+ }catch(err){warn(err.message)}
+}
+async function downloadXlsx(sheets,name){
+ try{
+  const bytes=new Uint8Array(await workbookBlob(sheets).arrayBuffer());
+  let binary='';
+  for(let i=0;i<bytes.length;i+=24576)binary+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
+  if(await callHost('excel',name+'.xlsx\n'+binary)==='saved')notify('Đã xuất tệp Excel.');
+ }catch(err){warn('Chưa xuất được tệp Excel. '+err.message)}
+}
+async function startDesktop(){
+ locked=true;
+ try{
+  const saved=await callHost('load');
+  if(saved)applyState(JSON.parse(saved));
+  locked=false;render();
+  document.body.dataset.ready='true';
+ }catch(err){
+  document.querySelector('.app').inert=true;
+  $('screen').innerHTML='<section class="card"><h2>Không thể mở sổ thư viện</h2><p>'+e(err.message)+'</p><p>Ứng dụng đã ngừng ghi để bảo vệ dữ liệu. Đóng ứng dụng và kiểm tra thư mục %LOCALAPPDATA%\\ThuVienTanThanh\\Data theo hướng dẫn.</p></section>';
+  document.body.dataset.ready='error';
+ }
+}
+window.addEventListener('resize',fit);
+fit();$('winlogo').innerHTML=icon('book');
+startDesktop();
+setInterval(()=>{
+ if(today!==day()&&!outstanding&&!locked){
+  today=day(); header();
+  if(page!=='borrow'&&!$('dialog').innerHTML)render();
+ }
+ const t=$('clock').lastElementChild;if(t)t.textContent=nowTime()
+},30000);
+
+function validDates(x){
+ const valid=v=>{
+  const d=new Date(v+'T00:00:00Z');
+  return !isNaN(+d)&&d.toISOString().slice(0,10)===v
+ };
+ return valid(x.date)&&valid(x.due)&&x.date<=x.due&&(!x.returned||(valid(x.returned)&&x.returned>=x.date));
+}
+function welcome(){
+ const text=catalog.size?'Chọn Mượn sách để lập phiếu đầu tiên. Có thể nhập mã độc giả hoặc thêm người mới ngay trên phiếu.':'Nhập danh mục từ Excel hoặc lập phiếu mượn đầu tiên. Mỗi cuốn sách cần có một mã riêng.';
+ return '<div class="deskNote"><b>Chưa có giao dịch</b>'+text+'<br>'+btn(catalog.size?'Mượn sách':'Danh mục sách','primary',catalog.size?'data-page="borrow"':'data-page="catalog"','book')+'</div>';
+}

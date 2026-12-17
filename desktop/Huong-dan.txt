@@ -1,0 +1,23 @@
+QUẢN LÝ THƯ VIỆN 1.1
+Hướng dẫn dùng trên Windows 11 64-bit
+
+1. Cài đặt
+Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở biểu tượng Thư viện trên màn hình. Chương trình dùng WebView2 có sẵn trên đa số máy Windows 11. Máy thiếu thành phần này cần được bổ sung Microsoft Edge WebView2 Runtime x64. Khi vận hành, phần mềm dùng tệp cục bộ và không cần Internet, máy chủ, GitHub hoặc Visual Studio.
+
+2. Bắt đầu với sổ trống
+Mở Danh mục sách → Tải mẫu. Dán danh sách từ Excel vào dưới hàng tiêu đề, lưu dạng .xlsx, rồi chọn Nhập Excel → Chọn tệp. Nếu danh sách có sẵn cột Tên sách thì có thể thử nhập trực tiếp. Kiểm tra trang tính, số dòng mới và dòng bị bỏ qua trước khi xác nhận.
+Mỗi bản sách cần một mã riêng. Với ba cuốn cùng tên, dùng ba dòng với ba mã khác nhau. Hãy định dạng cột mã là Văn bản trước khi gõ nếu mã bắt đầu bằng số 0. Mã bỏ trống được tự tạo. Dòng trùng và mã xung đột được bỏ qua.
+Mở Tra cứu để tải mẫu và nhập danh sách độc giả. Nên điền đủ Mã độc giả, Họ và tên, Đối tượng, Lớp / Tổ, Điểm trường. Chọn Học sinh hoặc Giáo viên. Có thể gõ tên điểm trường cụ thể. Giới hạn mỗi tệp nhập Excel hoặc CSV UTF-8 là 20 MB.
+
+3. Mượn và trả
+Trong Mượn sách, chọn đối tượng, gõ mã bạn đọc và mã sách. Kiểm tra họ tên, lớp hoặc tổ, tên sách, ngày mượn và hạn trả. Hạn mặc định là 7 ngày, có thể sửa trước khi xác nhận. Bạn cũng có thể nhập trực tiếp người đọc và sách mới trên phiếu.
+Trong Trả sách, tìm tên hoặc mã rồi bấm Trả sách và xác nhận. Có thể đánh dấu nhiều phiếu cần trả trước khi xác nhận chung.
+Số Đang mượn chỉ tính sách chưa quá hạn. Tổng chưa trả bằng Đang mượn cộng Quá hạn.
+Tra cứu → chọn tên để xem hồ sơ. Trong Lịch sử mượn trả, chọn bộ lọc và thứ tự sắp xếp rồi bấm Xuất Excel hoặc In A4. Báo cáo lấy toàn bộ kết quả, kể cả các trang sau.
+
+4. An toàn dữ liệu
+Sổ riêng cho một tài khoản Windows trên một máy. Chỉ dùng tài khoản được phép quản lý học sinh và khóa máy khi ra ngoài. Không đưa hồ sơ, bản sao lưu hay bảng Excel chứa dữ liệu thật lên GitHub. Thư mục dữ liệu và các bản sao ở dạng văn bản, không mã hóa riêng.
+Mỗi lần xác nhận thành công, ứng dụng lưu vào %LOCALAPPDATA%\ThuVienTanThanh\Data\thu-vien.json. Giới hạn sổ là 30 MB. Bản ngay trước lần ghi mới nhất có tên truoc-do.json. Các bản ngay trước lần cập nhật đầu tiên trong ngày có tên ngay-YYYY-MM-DD.json, giữ tối đa 7 ngày có bản sao.
+Cuối buổi, vào Sao lưu dữ liệu → Tạo bản sao lưu. Lưu tệp JSON ở nơi an toàn ngoài máy, chẳng hạn USB của nhà trường. Tệp Excel dùng cho báo cáo. Để chuyển máy, hãy dùng tệp JSON. Trước khi phục hồi, sao lưu sổ hiện tại. Chọn tệp phục hồi, kiểm tra số lượng và xác nhận nếu muốn thay toàn bộ sổ.
+Nếu không mở được sổ, đóng phần mềm và sao chép nguyên thư mục Data tới nơi an toàn. Nhờ cán bộ CNTT đổi tên tệp hỏng, sau đó sao chép bản JSON tốt gần nhất thành thu-vien.json trong Data. Không ghi đè bản duy nhất còn lại.
+Khi cài lại ứng dụng, dùng đúng tài khoản Windows cũ. Gỡ ứng dụng giữ nguyên dữ liệu. Cần sao lưu ra thiết bị khác trước khi cài lại Windows hoặc thay ổ đĩa.

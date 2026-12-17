@@ -1,0 +1,60 @@
+﻿[Setup]
+AppId=ThuVienTanThanh.Circulation
+AppName=Quản lý Thư viện
+AppVersion=1.1.0
+AppVerName=Quản lý Thư viện 1.1
+DefaultDirName={localappdata}\Programs\ThuVienTanThanh
+DefaultGroupName=Thư viện
+DisableProgramGroupPage=yes
+DisableDirPage=yes
+DisableWelcomePage=no
+DisableReadyPage=yes
+DisableFinishedPage=no
+PrivilegesRequired=lowest
+MinVersion=10.0
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+WizardStyle=modern
+SetupIconFile=..\build\ThuVien.ico
+UninstallDisplayIcon={app}\ThuVien.exe
+OutputDir=..\release
+OutputBaseFilename=ThuVien-Setup
+Compression=lzma2
+SolidCompression=yes
+CloseApplications=yes
+RestartApplications=no
+VersionInfoVersion=1.1.0.0
+
+[Languages]
+Name: "vi"; MessagesFile: "compiler:Default.isl"
+
+[Messages]
+SetupWindowTitle=Cài đặt %1
+SetupAppTitle=Cài đặt Thư viện
+WelcomeLabel1=Cài đặt Quản lý Thư viện
+WelcomeLabel2=Phiên bản 1.1 dùng cho máy Windows 64-bit.%n%nChương trình sẽ tạo biểu tượng Thư viện trên màn hình và lưu dữ liệu riêng cho tài khoản Windows này.%n%nHãy đóng Thư viện nếu đang mở, sau đó bấm Cài đặt để tiếp tục.
+ButtonNext=&Cài đặt
+ButtonInstall=&Cài đặt
+ButtonCancel=&Hủy
+ButtonFinish=&Hoàn tất
+ButtonBack=&Quay lại
+WizardInstalling=Đang cài đặt
+InstallingLabel=Đang cài đặt [name] trên máy tính.
+FinishedHeadingLabel=Cài đặt hoàn tất
+FinishedLabel=Đã cài [name] trên máy tính. Bấm Hoàn tất để mở ứng dụng.
+FinishedLabelNoIcons=Đã cài [name]. Bấm Hoàn tất để kết thúc.
+UninstallAppTitle=Gỡ cài đặt Thư viện
+ConfirmUninstall=Gỡ %1 khỏi máy này? Dữ liệu thư viện vẫn được giữ lại.
+UninstalledAll=Đã gỡ %1. Dữ liệu thư viện vẫn được giữ lại.
+
+[Files]
+Source: "..\build\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\release\Huong-dan.txt"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{group}\Thư viện"; Filename: "{app}\ThuVien.exe"
+Name: "{group}\Hướng dẫn Thư viện"; Filename: "{app}\Huong-dan.txt"
+Name: "{userdesktop}\Thư viện"; Filename: "{app}\ThuVien.exe"
+
+[Run]
+Filename: "{app}\ThuVien.exe"; Description: "Mở Thư viện"; Flags: nowait postinstall skipifsilent
