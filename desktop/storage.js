@@ -1,3 +1,4 @@
+const desktopVersion="1.2.0";
 // Windows host. Only the installed copy connects to the local data file.
 let outstanding = null, locked = false, lastId = 0;
 const host = window.chrome && window.chrome.webview;
@@ -85,6 +86,7 @@ async function startDesktop(){
 }
 window.addEventListener('resize',fit);
 fit();$('winlogo').innerHTML=icon('book');
+$('zipUpdate').innerHTML=icon('refresh')+'Cập nhật từ ZIP';
 startDesktop();
 setInterval(()=>{
  if(today!==day()&&!outstanding&&!locked){
@@ -105,3 +107,35 @@ function welcome(){
  const text=catalog.size?'Chọn Mượn sách để lập phiếu đầu tiên. Có thể nhập mã độc giả hoặc thêm người mới ngay trên phiếu.':'Nhập danh mục từ Excel hoặc lập phiếu mượn đầu tiên. Mỗi cuốn sách cần có một mã riêng.';
  return '<div class="deskNote"><b>Chưa có giao dịch</b>'+text+'<br>'+btn(catalog.size?'Mượn sách':'Danh mục sách','primary',catalog.size?'data-page="borrow"':'data-page="catalog"','book')+'</div>';
 }
+
+// The desktop host selects and validates a local ZIP. It never accepts a file path from a web message.
+async function chooseUpdate(){
+ if(locked||outstanding)return;
+ try{
+  const release=await callHost('choose-update');
+  if(!release)return;
+  confirmAction=null;
+  $('dialog').innerHTML=`<div class="overlay"><section role="dialog" aria-modal="true" class="modal editPanel" aria-labelledby="updateTitle">
+   <h2 id="updateTitle">${icon('refresh')}Cập nhật từ ZIP</h2>
+   <p class="editNote">Phiên bản ${e(desktopVersion)} → <strong>${e(release)}</strong>. Ứng dụng sẽ sao lưu sổ hiện tại trước khi đóng để mở trình cài đặt.</p>
+   <form id="updateEditor"><label for="releaseCode" class="label-field">Mã đối chiếu bản cập nhật</label>
+   <input id="releaseCode" class="input" type="text" required autocomplete="off" spellcheck="false" placeholder="Dán mã đi kèm đường dẫn tải" maxlength="96">
+   <p style="font-size:14px;margin:10px 0">Dùng mã 24 ký tự trong tin nhắn phát hành hoặc mã SHA-256 của bộ cài trên GitHub. Không lấy mã từ bên trong tệp ZIP.</p>
+   <div role="alert" id="editMessage" hidden></div>
+   <div class="actions">${btn('Hủy','secondary','id="cancel"')}<button class="primary" type="submit">${icon('refresh')}Cập nhật</button></div></form>
+  </section></div>`;
+  $('releaseCode').focus();
+  $('updateEditor').onsubmit=async ev=>{
+   ev.preventDefault();
+   const text=$('releaseCode').value;
+   try{
+    if(!/^(?:[a-f0-9]{24}|[a-f0-9]{64})$/i.test(text.replace(/[\s-]/g,'')))throw Error('Hãy dán đủ 24 ký tự của mã đối chiếu hoặc đủ 64 ký tự của SHA-256.');
+    await callHost('run-update',text);
+   }catch(error){
+    if(!$('editMessage'))return;
+    $('editMessage').textContent=error.message;$('editMessage').hidden=false;
+   }
+  };
+ }catch(err){warn(err.message)}
+}
+

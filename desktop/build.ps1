@@ -33,7 +33,23 @@ function Invoke-TestProcess([string]$exePath,[string]$options) {
 }
 Invoke-TestProcess "$PWD\release\ThuVien-Setup.exe" ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="'+$dest+'"')
 Invoke-TestProcess "$dest\ThuVien.exe" '--test'
-Invoke-TestProcess "$dest\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
 $sha=(Get-FileHash release/ThuVien-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content release/SHA256.txt "$sha  ThuVien-Setup.exe" -Encoding ascii
 Write-Host "Installer SHA256: $sha"
+$zip=Join-Path $PWD 'build/ThuVien-Windows-x64.zip'
+Compress-Archive -Path release/ThuVien-Setup.exe,release/Huong-dan.txt,release/SHA256.txt -DestinationPath $zip -Force
+Invoke-TestProcess "$dest\ThuVien.exe" ('--test-update "'+$zip+'" '+$sha)
+Write-Host "PASS: update ZIP, installer version, source code, checksums, old/invalid packages, staging and pre-update backup"
+Invoke-TestProcess "$dest\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+$code=$sha.Substring(0,24)
+Write-Host "Update code: $code"
+if ($env:GITHUB_STEP_SUMMARY) {
+  "### Thư viện Windows x64" >> $env:GITHUB_STEP_SUMMARY
+  "Mã đối chiếu để cập nhật từ ZIP" >> $env:GITHUB_STEP_SUMMARY
+  "" >> $env:GITHUB_STEP_SUMMARY
+  ('    '+$code) >> $env:GITHUB_STEP_SUMMARY
+  "" >> $env:GITHUB_STEP_SUMMARY
+  "SHA-256 của ThuVien-Setup.exe" >> $env:GITHUB_STEP_SUMMARY
+  "" >> $env:GITHUB_STEP_SUMMARY
+  ('    '+$sha) >> $env:GITHUB_STEP_SUMMARY
+}

@@ -1,4 +1,4 @@
-QUẢN LÝ THƯ VIỆN 1.1
+QUẢN LÝ THƯ VIỆN 1.2
 Hướng dẫn dùng trên Windows 11 64-bit
 
 1. Cài đặt
@@ -21,3 +21,15 @@ Mỗi lần xác nhận thành công, ứng dụng lưu vào %LOCALAPPDATA%\ThuV
 Cuối buổi, vào Sao lưu dữ liệu → Tạo bản sao lưu. Lưu tệp JSON ở nơi an toàn ngoài máy, chẳng hạn USB của nhà trường. Tệp Excel dùng cho báo cáo. Để chuyển máy, hãy dùng tệp JSON. Trước khi phục hồi, sao lưu sổ hiện tại. Chọn tệp phục hồi, kiểm tra số lượng và xác nhận nếu muốn thay toàn bộ sổ.
 Nếu không mở được sổ, đóng phần mềm và sao chép nguyên thư mục Data tới nơi an toàn. Nhờ cán bộ CNTT đổi tên tệp hỏng, sau đó sao chép bản JSON tốt gần nhất thành thu-vien.json trong Data. Không ghi đè bản duy nhất còn lại.
 Khi cài lại ứng dụng, dùng đúng tài khoản Windows cũ. Gỡ ứng dụng giữ nguyên dữ liệu. Cần sao lưu ra thiết bị khác trước khi cài lại Windows hoặc thay ổ đĩa.
+
+5. Sửa, cập nhật và xóa
+Trong Lịch sử mượn trả hoặc hồ sơ của độc giả, chọn Sửa ngay trên dòng cần chỉnh. Kiểm tra mã độc giả, mã sách và ngày tháng. Nếu ghi trả nhầm, chọn Chưa trả. Nếu chọn Đã trả, điền ngày trả. Bấm Cập nhật để lưu hoặc Hủy để thoát. Phần mềm ngăn hai phiếu chưa trả trùng mã sách.
+Nút Xóa trên dòng phiếu chỉ xóa một giao dịch sau khi bạn xác nhận. Xóa phiếu mượn chưa trả làm cuốn sách trở lại trạng thái có sẵn. Khi nhận lại sách bình thường, hãy bấm Trả sách để giữ lịch sử.
+Muốn sửa tên sách, tác giả hoặc thể loại, vào Danh mục sách. Muốn sửa tên người, lớp, tổ hoặc điểm trường, vào Tra cứu. Chọn Sửa rồi Cập nhật. Thông tin đã sửa cũng áp dụng cho các phiếu liên quan. Sách hoặc độc giả đã có phiếu được giữ lại để bảo vệ lịch sử. Chỉ xóa trực tiếp sách hoặc độc giả khi không có phiếu liên quan.
+
+6. Cập nhật phần mềm từ ZIP
+Nếu đang dùng bản 1.1, hãy tạo bản sao lưu rồi đóng ứng dụng. Chạy bộ cài 1.2 bằng đúng tài khoản Windows cũ. Không cần gỡ bản cũ.
+Từ bản 1.2, khi có phiên bản mới hơn, tải gói ZIP của Thư viện và lưu mã đối chiếu 24 ký tự đi kèm đường dẫn tải. Mã nằm trong phần tóm tắt của lần đóng gói trên GitHub Actions. Chỉ dùng gói và mã do nguồn phát hành tin cậy cung cấp.
+Lưu xong công việc đang làm. Bấm Cập nhật từ ZIP ở góc trên bên phải, chọn tệp ZIP nguyên vẹn, xem phiên bản, dán mã đối chiếu và bấm Cập nhật. Không cần giải nén. Không lấy mã từ tệp bên trong ZIP. Nếu đang dùng bản bằng hoặc mới hơn, phần mềm sẽ báo để bạn không phải cài lại.
+Trước khi mở trình cài đặt, ứng dụng tạo một bản sao sổ đang dùng trong %LOCALAPPDATA%\ThuVienTanThanh\Data\TruocCapNhat. Nếu sổ còn trống và chưa có tệp dữ liệu thì không cần bản sao. Hãy làm theo các bước trên cửa sổ cài đặt rồi mở lại Thư viện. Bộ cài chưa ký số. Nếu Windows cảnh báo, hãy xác minh nguồn trước khi tiếp tục.
+Nút cập nhật dành cho phần mềm. Muốn nhập danh sách, dùng Nhập Excel. Muốn khôi phục sổ, dùng Phục hồi dữ liệu với tệp JSON.

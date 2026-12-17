@@ -1,8 +1,8 @@
 ﻿[Setup]
 AppId=ThuVienTanThanh.Circulation
 AppName=Quản lý Thư viện
-AppVersion=1.1.0
-AppVerName=Quản lý Thư viện 1.1
+AppVersion=1.2.0
+AppVerName=Quản lý Thư viện 1.2
 DefaultDirName={localappdata}\Programs\ThuVienTanThanh
 DefaultGroupName=Thư viện
 DisableProgramGroupPage=yes
@@ -23,7 +23,8 @@ Compression=lzma2
 SolidCompression=yes
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=1.1.0.0
+VersionInfoVersion=1.2.0.0
+VersionInfoProductName=Quản lý Thư viện
 
 [Languages]
 Name: "vi"; MessagesFile: "compiler:Default.isl"
@@ -32,7 +33,7 @@ Name: "vi"; MessagesFile: "compiler:Default.isl"
 SetupWindowTitle=Cài đặt %1
 SetupAppTitle=Cài đặt Thư viện
 WelcomeLabel1=Cài đặt Quản lý Thư viện
-WelcomeLabel2=Phiên bản 1.1 dùng cho máy Windows 64-bit.%n%nChương trình sẽ tạo biểu tượng Thư viện trên màn hình và lưu dữ liệu riêng cho tài khoản Windows này.%n%nHãy đóng Thư viện nếu đang mở, sau đó bấm Cài đặt để tiếp tục.
+WelcomeLabel2=Phiên bản 1.2 dùng cho máy Windows 64-bit.%n%nChương trình sẽ tạo biểu tượng Thư viện trên màn hình và lưu dữ liệu riêng cho tài khoản Windows này.%n%nHãy đóng Thư viện nếu đang mở, sau đó bấm Cài đặt để tiếp tục.
 ButtonNext=&Cài đặt
 ButtonInstall=&Cài đặt
 ButtonCancel=&Hủy

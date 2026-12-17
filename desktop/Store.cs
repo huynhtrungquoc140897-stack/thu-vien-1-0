@@ -53,6 +53,16 @@ namespace ThuVien {
                 else File.Move(temp,dest);
             } finally { if(File.Exists(temp))File.Delete(temp); }
         }
+        internal void BeforeUpdate() {
+            string current=Load();
+            if(string.IsNullOrEmpty(current))return;
+            string dir=Path.Combine(Root,"TruocCapNhat");
+            Directory.CreateDirectory(dir);
+            string dest=Path.Combine(dir,"ThuVien-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,8)+".json");
+            WriteAtomic(dest,Utf.GetBytes(current));
+            if(File.ReadAllText(dest,Utf)!=current)
+                throw new IOException("Không kiểm tra được bản sao. Đã dừng cập nhật.");
+        }
         internal void Save(string text) {
             Validate(text);
             if (File.Exists(FileName)) {

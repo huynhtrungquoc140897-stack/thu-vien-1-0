@@ -10,10 +10,12 @@ namespace ThuVien {
     internal static class Program {
         [STAThread]
         static int Main(string[] args) {
-            bool testing = args.Length==1 && args[0]=="--test";
+            bool checking = args.Length==3 && args[0]=="--test-update";
+            bool testing = checking || (args.Length==1 && args[0]=="--test");
             string root = testing ? Path.Combine(Path.GetTempPath(),"ThuVienTest."+Guid.NewGuid().ToString("N")) :
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ThuVienTanThanh");
             try {
+                if(checking) {UpdateTests.Check(root,args[1],args[2]);return 0;}
                 if(testing)Store.Test(Path.Combine(root,"StorageTest"));
                 try {
                     if (string.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString()))
@@ -45,13 +47,14 @@ namespace ThuVien {
         readonly Uri page = new Uri(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ThuVien.html"));
         readonly bool testing;
         readonly Store db;
-        readonly string profile;
+        readonly string profile, userRoot;
+        UpdatePackage pendingUpdate;
         bool busy, started;
         internal int Result {get; private set;}
         internal MainWindow(Store data,string root,bool test) {
-            db=data;testing=test;profile=Path.Combine(root,"WebView2");
+            db=data;testing=test;userRoot=root;UpdatePackage.CleanStaging(root);profile=Path.Combine(root,"WebView2");
             Result=test?2:0;
-            Text="Quản lý Thư viện 1.1";
+            Text="Quản lý Thư viện "+UpdatePackage.Current.ToString(3);
             Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition=FormStartPosition.CenterScreen;
             Size=new Size(1280,800);MinimumSize=new Size(700,510);
@@ -113,6 +116,17 @@ namespace ThuVien {
                 string value="";
                 switch(key) {
                     case "load": value=db.Load();break;
+                    case "choose-update":
+                        pendingUpdate=null;
+                        pendingUpdate=UpdatePackage.Select(this);
+                        value=pendingUpdate?.Display??"";
+                        break;
+                    case "run-update":
+                        if(pendingUpdate==null)throw new InvalidOperationException("Hãy chọn lại gói ZIP.");
+                        pendingUpdate.Run(content,db,userRoot);
+                        pendingUpdate=null;
+                        BeginInvoke(new Action(Close));
+                        return;
                     case "save": db.Save(content);break;
                     case "backup":
                         Store.Validate(content);
@@ -146,6 +160,38 @@ namespace ThuVien {
                 return "saved";
             }
         }
+        async Task TestRecordActions(CoreWebView2 w) {
+            string start=await w.ExecuteScriptAsync(@"(()=>{
+                go('history');
+                if(!$('zipUpdate')||!document.querySelector('[data-edit=loan]'))return false;
+                document.querySelector('button.person').click();
+                if(document.querySelector('[data-return]'))return false;
+                document.querySelector('[data-edit=loan]').click();
+                $('ed-due').value=day(10);
+                $('submitRecord').click();return true;
+            })()");
+            if(start!="true")throw new Exception("Missing controls in history.");
+            await WaitFor(w,"!outstanding && data[0].due===day(10)");
+            await w.ExecuteScriptAsync(@"document.querySelector('[data-remove=loan]').click();$('cancel').click()");
+            if(await w.ExecuteScriptAsync("data.length===1&&!$('dialog').firstElementChild")!="true")
+                throw new Exception("Cancel did not keep the record.");
+            await w.ExecuteScriptAsync(@"document.querySelector('[data-remove=loan]').click();$('confirm').click()");
+            await WaitFor(w,"!outstanding && !data.length && catalog.size===1 && readers.size===1");
+            if(!db.Load().Contains("\"records\":[]"))throw new Exception("Deletion was not saved.");
+            await w.ExecuteScriptAsync(@"go('catalog');document.querySelector('[data-edit=book]').click();$('ed-book').value='Tên sách mới';$('submitRecord').click()");
+            await WaitFor(w,"!outstanding && catalog.get('S1').book==='Tên sách mới'");
+            await w.ExecuteScriptAsync(@"go('search');document.querySelector('[data-edit=reader]').click();$('ed-name').value='Tên mới';$('submitRecord').click()");
+            await WaitFor(w,"!outstanding && readers.get('T1').name==='Tên mới'");
+            if(!db.Load().Contains("Tên mới")||!db.Load().Contains("Tên sách mới"))
+                throw new Exception("Updated data not saved.");
+        }
+        static async Task WaitFor(CoreWebView2 w,string expression) {
+            for(int t=0;t<60;t++){
+                await Task.Delay(100);
+                if(await w.ExecuteScriptAsync(expression)=="true")return;
+            }
+            throw new Exception("UI assertion failed: "+expression);
+        }
         async Task TestUI(CoreWebView2 w) {
             for(int n=0;n<150;n++){
                 await Task.Delay(100);
@@ -162,7 +208,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    Result=0; Close();return;
+                                    await TestRecordActions(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");
