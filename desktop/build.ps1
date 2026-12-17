@@ -12,8 +12,9 @@ if ($LASTEXITCODE) {throw "Windows build failed"}
 foreach ($f in 'ThuVien.exe','ThuVien.html','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll'){
   if (!(Test-Path "build/app/$f")) { throw "Missing $f" }
 }
-$guide=(Get-Content desktop/Huong-dan.txt -Raw -Encoding utf8) -replace "\r?\n","\r\n"
-Set-Content release/Huong-dan.txt $guide -Encoding utf8BOM
+$guide=(Get-Content desktop/Huong-dan.txt -Raw -Encoding utf8) -replace "\r?\n",[Environment]::NewLine
+Set-Content release/Huong-dan.txt $guide -NoNewline -Encoding utf8BOM
+if ((Get-Content release/Huong-dan.txt).Count -lt 12) {throw 'Check guide formatting'}
 $iscc=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
 if (!(Test-Path $iscc)) {
   choco install innosetup --yes --no-progress --limit-output
