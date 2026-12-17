@@ -282,6 +282,10 @@ namespace ThuVien {
                  nav(key);
                  check(page===key&&document.querySelector('nav button.on').dataset.page===key&&$('screen').textContent.trim().length>10,'tab '+key);
                 }
+                nav('backup');
+                check($('heading').textContent.includes('Hệ thống')&&$('backup')&&$('restore')&&$('exportAll')&&$('clearData'),'system');
+                document.querySelector('#screen [data-page=campuses]').click();
+                check(page==='campuses'&&$('heading').textContent.includes('Cài đặt trường')&&document.querySelector('.campusTable'),'settings');
                 nav('borrow');$('pid').value='HS13';$('pid').oninput();
                 nav('return');check(page==='borrow'&&$('dialog').textContent.includes('chưa lưu'),'draft');
                 $('cancel').click();check($('pid').value==='HS13','cancel draft');

@@ -252,7 +252,7 @@ const run=async()=>{
  go('backup');
  // Compare what is shown on each campus with every linked destination.
  const beforeTabs=encodeState();
- assert.deepEqual(menu.map(x=>x[0]),['home','borrow','return','history','search','catalog','campuses','stats','journal','backup']);
+ assert.deepEqual(menu.map(x=>x[0]),['home','borrow','return','history','search','catalog','stats','journal','backup','campuses']);
  for(const year of [String(baseline),String(past),'']){
   focusYear=year;
   for(const item of siteStats(year)){
@@ -260,7 +260,7 @@ const run=async()=>{
    for(const [view,field,target] of [['students','pupils','search'],['teachers','staff','search'],['history','loans','history'],['pending','pending','return'],['late','late','return']]){
     go('campuses');siteLink(view,place);
     assert.equal(focusYear,year);assert.equal(page,target);assert.equal(rowsFor(page).length,item[field],view+' at '+place+' in '+year);
-    assert.ok(listbody(page).includes('Quay lại Điểm trường'));
+    assert.ok(listbody(page).includes('Quay lại Cài đặt trường'));
     returnToSource();assert.equal(page,'campuses');
    }
   }

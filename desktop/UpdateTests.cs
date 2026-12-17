@@ -13,7 +13,7 @@ namespace ThuVien {
         }
         internal static void Check(string root,string zip,string digest) {
             string dir=Path.Combine(root,"Data");
-            var older=new Version(1,3,0,0);
+            var older=new Version(1,4,0,0);
             var pack=UpdatePackage.Inspect(zip,older);
             if(pack.Release!=UpdatePackage.Current)throw new Exception("Installer version and application version differ.");
             MustReject(()=>UpdatePackage.Inspect(zip,UpdatePackage.Current));
@@ -21,7 +21,7 @@ namespace ThuVien {
             if(!pack.Matches(digest)||!pack.Matches(digest.Substring(0,24))||pack.Matches(digest.Substring(0,12)))
                 throw new Exception("Release verification failed.");
             using(var db=new Store(dir)){
-                const string sample="{\"version\":3,\"journal\":[],\"records\":[],\"catalog\":[{\"code\":\"123\",\"book\":\"Sách cũ\"}],\"readers\":[]}";
+                const string sample="{\"version\":4,\"campuses\":[\"Điểm A\"],\"journal\":[],\"records\":[],\"catalog\":[{\"code\":\"123\",\"book\":\"Sách cũ\"}],\"readers\":[]}";
                 db.Save(sample);
                 MustReject(()=>pack.Stage("not-authorized",db,root));
                 var staged=pack.Stage(digest.Substring(0,24),db,root);
