@@ -29,8 +29,9 @@ namespace ThuVien {
             var serializer = new JavaScriptSerializer { MaxJsonLength = Limit, RecursionLimit = 25 };
             var obj = serializer.DeserializeObject(text) as Dictionary<string, object>;
             int version=obj!=null&&obj.ContainsKey("version")?Convert.ToInt32(obj["version"]):0;
-            if ((version!=2&&version!=3) ||
-                (version==3&&(!obj.ContainsKey("journal")||!(obj["journal"] is object[]))) ||
+            if ((version!=2&&version!=3&&version!=4) ||
+                (version==4&&(!obj.ContainsKey("campuses")||!(obj["campuses"] is object[]))) ||
+                (version>=3&&(!obj.ContainsKey("journal")||!(obj["journal"] is object[]))) ||
                 new []{"records","readers","catalog"}.Any(k => !obj.ContainsKey(k) || !(obj[k] is object[])))
                 throw new InvalidDataException("Tệp dữ liệu không đúng định dạng.");
         }
@@ -81,7 +82,76 @@ namespace ThuVien {
             }
             WriteAtomic(FileName,Utf.GetBytes(text),Previous);
         }
+        // A reset requires a new, verified backup of the exact ledger revision.
+        // No backup files are removed by this operation.
+        string clearFile, clearCopy, clearRevision;
+        internal void ForgetReset(){
+            clearFile=null;clearCopy=null;clearRevision=null;
+        }
+        internal void PrepareReset(string target,string text){
+            ForgetReset();
+            Validate(text);
+            string path=Path.GetFullPath(target);
+            if(!path.EndsWith(".json",StringComparison.OrdinalIgnoreCase) ||
+               path.StartsWith(Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Chọn tên tệp .json mới bên ngoài thư mục dữ liệu.");
+            if(File.Exists(path))throw new IOException("Tên tệp đã tồn tại. Hãy lưu thành một bản sao mới.");
+            string current=Load();
+            if(String.IsNullOrEmpty(current))throw new IOException("Không tìm thấy sổ hiện tại.");
+            // CreateNew also protects an existing file if a name collision occurs after the dialog.
+            var bytes=Utf.GetBytes(text);
+            using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+                output.Write(bytes,0,bytes.Length);output.Flush(true);
+            }
+            if(File.ReadAllText(path,Utf)!=text)throw new IOException("Không đọc lại được bản sao vừa tạo.");
+            clearFile=path;clearCopy=text;clearRevision=current;
+        }
+        internal void CommitReset(string empty){
+            string backupFile=clearFile,snapshot=clearCopy,prior=clearRevision;
+            ForgetReset();
+            if(String.IsNullOrEmpty(backupFile)||String.IsNullOrEmpty(snapshot)||Load()!=prior)
+                throw new IOException("Sổ thay đổi hoặc chưa được sao lưu. Vui lòng bắt đầu lại.");
+            Validate(empty);
+            var js=new JavaScriptSerializer { MaxJsonLength=Limit, RecursionLimit=25 };
+            var next=(Dictionary<string,object>)js.DeserializeObject(empty);
+            var source=(Dictionary<string,object>)js.DeserializeObject(snapshot);
+            if(Convert.ToInt32(next["version"])!=4||Convert.ToInt32(source["version"])!=4||
+                new[]{"readers","records","catalog","journal"}.Any(k=>((object[])next[k]).Length!=0)||
+                !((object[])source["campuses"]).SequenceEqual((object[])next["campuses"]))
+                throw new InvalidDataException("Danh sách điểm trường phải được giữ nguyên.");
+            using(var input=new FileStream(backupFile,FileMode.Open,FileAccess.Read,FileShare.Read)){
+                if(input.Length!=Utf.GetByteCount(snapshot))throw new IOException("Bản sao đã thay đổi.");
+                using(var reader=new StreamReader(input,Utf,false)){
+                    if(reader.ReadToEnd()!=snapshot)throw new IOException("Bản sao đã thay đổi.");
+                    Save(empty);
+                }
+            }
+        }
+        static void TestReset(string root){
+            string folder=Path.Combine(root,"ResetTest");
+            string target=Path.Combine(root,"before-reset.json");
+            const string clean="{\"version\":4,\"campuses\":[\"Cơ sở thử\"],\"records\":[],\"readers\":[],\"catalog\":[],\"journal\":[]}";
+            string full=clean.Replace("\"catalog\":[]","\"catalog\":[{\"code\":\"X\",\"book\":\"Mẫu\"}]");
+            using(var db=new Store(folder)){
+                db.Save(full);
+                try{db.CommitReset(clean);throw new Exception("Missing backup accepted.");}catch(IOException){}
+                db.PrepareReset(target,full);
+                File.WriteAllText(target,"changed");
+                try{db.CommitReset(clean);throw new Exception("Changed backup accepted.");}catch(IOException){}
+                if(db.Load()!=full)throw new Exception("Reset changed the source before verification.");
+                try{db.PrepareReset(target,full);throw new Exception("Backup overwritten.");}catch(IOException){}
+                string good=target+"-good.json";
+                db.PrepareReset(good,full);
+                db.CommitReset(clean);
+                if(db.Load()!=clean||File.ReadAllText(good,Utf)!=full||File.ReadAllText(db.Previous,Utf)!=full)
+                    throw new Exception("Bad reset or missing recovery copy.");
+                db.Save(File.ReadAllText(good,Utf));
+                if(db.Load()!=full)throw new Exception("Reset restore failed.");
+            }
+        }
+
         internal static void Test(string root){
+            Directory.CreateDirectory(root);TestReset(root);
             const string emp="{\"version\":2,\"records\":[],\"catalog\":[],\"readers\":[]}";
             var a=emp.Replace("\"catalog\":[]","\"catalog\":[{\"code\":\"S001\",\"book\":\"Dế Mèn\"}]");
             using(var db=new Store(root)){

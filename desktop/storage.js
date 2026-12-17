@@ -1,11 +1,11 @@
-const desktopVersion="1.3.0";
+const desktopVersion="1.4.0";
 // Windows host. Only the installed copy connects to the local data file.
 let outstanding=null,locked=false;
 const host=window.chrome&&window.chrome.webview;
 function encodeState(){return JSON.stringify(stateObject())}
 function applyState(x){
  const checkedState=readBackup(x);
- data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;journal=checkedState.events;
+ data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;journal=checkedState.events;sites=checkedState.directory;
  lastBackup=typeof x.lastBackup==='string'?x.lastBackup:'Chưa tạo bản sao';
 }
 function saving(value){
@@ -47,6 +47,22 @@ async function commitEdit(edit,success){
  }
  success();
 }
+
+async function beginVerifiedReset(){
+ if(locked||outstanding)return false;
+ const backup=stateObject();
+ backup.lastBackup=fmt(day())+' '+nowTime();
+ readBackup(backup);
+ return (await callHost('prepare-reset',JSON.stringify(backup)))==='verified';
+}
+async function confirmVerifiedReset(empty){
+ if(locked||outstanding)throw Error('Vui lòng đợi lưu sổ xong.');
+ const raw=JSON.stringify(empty);
+ readBackup(JSON.parse(raw));
+ if(await callHost('commit-reset',raw)!=='cleared')throw Error('Hãy sao lưu và thử lại.');
+ applyState(empty);
+}
+
 async function saveBackup(){
  try{
   const stamp=fmt(day())+' '+nowTime();

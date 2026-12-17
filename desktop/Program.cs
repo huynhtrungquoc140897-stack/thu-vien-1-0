@@ -128,6 +128,21 @@ namespace ThuVien {
                         BeginInvoke(new Action(Close));
                         return;
                     case "save": db.Save(content);break;
+                    case "prepare-reset":
+                        db.ForgetReset();
+                        using(var choose=new SaveFileDialog()){
+                            choose.Title="Lưu bản sao trước khi làm sạch sổ";
+                            choose.FileName="ThuVien-truoc-khi-xoa-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".json";
+                            choose.Filter="Thư viện (*.json)|*.json";
+                            choose.DefaultExt="json";choose.AddExtension=true;choose.OverwritePrompt=false;
+                            if(choose.ShowDialog(this)!=DialogResult.OK){value="cancelled";break;}
+                            db.PrepareReset(choose.FileName,content);
+                            value="verified";
+                        }
+                        break;
+                    case "commit-reset":
+                        db.CommitReset(content);value="cleared";break;
+
                     case "backup":
                         Store.Validate(content);
                         value=Export("ThuVien-sao-luu-"+DateTime.Now.ToString("yyyy-MM-dd")+".json",Store.Utf.GetBytes(content),false);
@@ -220,6 +235,44 @@ namespace ThuVien {
         }
 
 
+        async Task Test14(CoreWebView2 w) {
+            string initial=await w.ExecuteScriptAsync(@"(()=>{
+              go('home');
+              if(!$('academicYear')||!$('academicYear').value)return false;
+              document.querySelector('nav [data-page=campuses]').click();
+              if(sites.length!==4||!document.querySelector('.campusTable')||
+                 !document.querySelector('.campusTable').textContent.includes('Trường TH Tân Phước 2'))return false;
+              document.querySelector('[data-site-op=add]').click();
+              $('siteName').value='Điểm kiểm thử';
+              $('saveSite').click();return true;
+            })()");
+            if(initial!="true")throw new Exception("Menu or campus directory missing.");
+            await WaitFor(w,"!outstanding&&sites.length===5");
+            await w.ExecuteScriptAsync(@"go('search');showEditor('reader','HS13');$('ed-campus').value='Điểm kiểm thử';$('submitRecord').click()");
+            await WaitFor(w,"!outstanding&&data.every(x=>x.campus==='Điểm kiểm thử')");
+            string check=await w.ExecuteScriptAsync(@"(()=>{
+              go('campuses');
+              const hit=kind=>Array.from(document.querySelectorAll('[data-site-op]')).find(b=>b.dataset.siteOp===kind&&b.dataset.site==='Điểm kiểm thử').click();
+              hit('delete');
+              if(!$('dialog').textContent.includes('Chưa thể xóa'))return false;
+              $('confirm').click();hit('merge');$('siteName').value=sites[2];$('saveSite').click();
+              if(!$('dialog').textContent.includes('Xác nhận gộp'))return false;
+              $('confirm').click();return true;
+            })()");
+            if(check!="true")throw new Exception("Campus delete guard or merge confirmation failed.");
+            await WaitFor(w,"!outstanding&&sites.length===4&&readers.get('HS13').campus===sites[2]&&data.every(x=>x.campus===sites[2])");
+            string end=await w.ExecuteScriptAsync(@"(()=>{
+              go('borrow');$('pid').value='HS13';$('pid').oninput();
+              if($('campus').value!==sites[2]||$('campus').options.length!==5||!$('loanYear').textContent.includes('Năm học'))return false;
+              go('history');$('campusF').value=sites[2];$('campusF').dispatchEvent(new Event('change',{bubbles:true}));
+              if(rowsFor('history').length!==2||filters.campus!==sites[2])return false;
+              go('backup');$('clearData').click();
+              if(!$('verifyReset')||$('executeReset'))return false;
+              $('cancel').click();return data.length===2&&!$('dialog').firstElementChild;
+            })()");
+            if(end!="true"||!db.Load().Contains("Gộp điểm trường"))throw new Exception("Campus filters, audit, date or cancel failed.");
+        }
+
         static async Task WaitFor(CoreWebView2 w,string expression) {
             for(int t=0;t<60;t++){
                 await Task.Delay(100);
@@ -231,7 +284,7 @@ namespace ThuVien {
             for(int n=0;n<150;n++){
                 await Task.Delay(100);
                 if(started && await w.ExecuteScriptAsync("document.body.dataset.ready")=="\"true\""){
-                    if(await w.ExecuteScriptAsync("document.querySelectorAll('nav button').length")!="9")
+                    if(await w.ExecuteScriptAsync("document.querySelectorAll('nav button').length")!="10")
                         throw new Exception("Missing tabs.");
                     await w.ExecuteScriptAsync("go('borrow');$('pid').value='T1';$('name').value='Mẫu An';$('unit').value='5A1';$('code').value='S1';$('book').value='Sách kiểm tra';$('loan').requestSubmit();");
                     for(int k=0;k<70;k++){
@@ -243,7 +296,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    await TestRecordActions(w); await Test13(w); Result=0; Close();return;
+                                    await TestRecordActions(w); await Test13(w); await Test14(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");

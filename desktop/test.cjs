@@ -1,6 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../build/ThuVien.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const elem={};
+let resetCopy='',cancelReset=false,denyReset=false;
 let reply,db='',fail=false,archivedCopy='',excel,fieldValues={};
 const webview={
  addEventListener(k,listener){if(k==='message')reply=listener},
@@ -11,11 +12,13 @@ const webview={
   else if(k==='save'){if(fail)result='ERR\nDisk full';else db=body}
   else if(k==='backup'){archivedCopy=body;result+='saved'}
   else if(k==='excel'){excel=Buffer.from(body.split('\n')[1],'base64');result+='saved'}
+  else if(k==='prepare-reset'){if(cancelReset)result+='cancelled';else{resetCopy=body;result+='verified'}}
+  else if(k==='commit-reset'){if(denyReset||!resetCopy)result='ERR\nBad backup';else{db=body;result+='cleared'}}
   else throw Error('Unexpected operation '+k);
   queueMicrotask(()=>reply({data:result}));
  }
 };
-const node=()=>({style:{},setAttribute(){},after(){},querySelector(){return null},value:'',classList:{add(){},remove(){}}});
+const node=()=>({focus(){},style:{},setAttribute(){},after(){},querySelector(){return null},value:'',classList:{add(){},remove(){}}});
 global.document={body:{dataset:{},classList:{add(){},remove(){}}},createElement:node,querySelector:node,
  getElementById:id=>elem[id]??=node(),addEventListener(){},querySelectorAll:()=>[]};
 global.window={chrome:{webview},innerWidth:1200,innerHeight:800,scrollTo(){},addEventListener(){}};
@@ -25,14 +28,14 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const run=async()=>{
  await tick();
  assert.equal(document.body.dataset.ready,'true');assert.equal(data.length,0);
- assert.equal(catalog.size,0);assert.equal(readers.size,0);assert.equal(menu.length,9);
+ assert.equal(catalog.size,0);assert.equal(readers.size,0);assert.equal(menu.length,10);
  for(const [k] of menu){go(k);assert.ok(elem.screen.innerHTML.length>200)}
  const books=planImport(extractSheet({name:'Sách',rows:[templates.catalog,['001','Tập đọc','Tác giả','Tham khảo'],['001','Trùng mã','','']]},'catalog').rows,'catalog');
  assert.equal(books.add.length,1);assert.equal(books.conflicts,1);
  await commitEdit(()=>catalog.set('001',books.add[0]),()=>{});
  assert.equal(JSON.parse(db).catalog[0].code,'001');
  go('borrow');
- fieldValues={pid:'HS001',name:'Học sinh An',unit:'5A1',campus:'Điểm A',code:'001',book:'Tập đọc',date:today,due:day(7)};
+ fieldValues={pid:'HS001',name:'Học sinh An',unit:'5A1',campus:'Trường TH Tân Thành 1',code:'001',book:'Tập đọc',date:today,due:day(7)};
  const submit=async()=>{$('loan').onsubmit({preventDefault(){}});await tick()};
  await submit();
  assert.equal(JSON.parse(db).records.length,1);assert.equal(page,'home');
@@ -47,7 +50,7 @@ const run=async()=>{
  assert.equal(db,keep);assert.equal(data.length,1);assert.equal(readers.size,1);
  fail=false;closeModal();await submit();
  assert.equal(data.length,2);assert.equal(JSON.parse(db).readers[1].type,'Giáo viên');
- go('search');assert.equal(rowsFor('search',{grade:'5',campus:'Điểm A'}).length,1);
+ go('search');assert.equal(rowsFor('search',{grade:'5',campus:'Trường TH Tân Thành 1'}).length,1);
  assert.equal(rowsFor('history',{q:'giao vien binh'}).length,1);
  await saveBackup();assert.equal(JSON.parse(archivedCopy).records.length,2);
  await downloadXlsx([{name:'Lịch sử',rows:reportRows('history',data)}],'test');
@@ -77,7 +80,7 @@ const run=async()=>{
  await makeChange('loan',doneRow.id,{code:'AB12',pid:'HS001',date:day(-1),due:day(6),returned:''});
  assert.equal(data.filter(x=>!x.returned).length,2);
  await makeChange('book','AB12',{code:'AB13',book:'Tên chính xác',author:'An',category:'TN'});
- await makeChange('reader','HS001',{pid:'HS002',name:'An Bình',type:'Học sinh',unit:'4A4',campus:'Điểm B'});
+ await makeChange('reader','HS001',{pid:'HS002',name:'An Bình',type:'Học sinh',unit:'4A4',campus:'Trường TH Tân Phước 2'});
  await startDesktop();
  assert.equal(data.find(d=>d.code==='AB13').book,'Tên chính xác');
  assert.equal(data.find(d=>d.pid==='HS002').name,'An Bình');
@@ -95,7 +98,7 @@ const run=async()=>{
  assert.equal(rowsFor('catalog',{q:'AB13'})[0].state,'Có sẵn');
  assert.equal(readers.size,2);assert.equal(catalog.size,2);
  await save(prepareRemove('book','AB13'));await save(prepareRemove('reader','HS002'));
- await makeChange('reader',null,{pid:'TA1',name:'Cô Mai',type:'Giáo viên',unit:'Tổ 3',campus:'Điểm A'});
+ await makeChange('reader',null,{pid:'TA1',name:'Cô Mai',type:'Giáo viên',unit:'Tổ 3',campus:'Trường TH Tân Thành 1'});
  await startDesktop();
  assert.equal(catalog.size,1);assert.ok(!readers.has('HS002'));assert.ok(readers.has('TA1'));
  assert.equal(data.length,1);assert.equal(data[0].id,open.id);
@@ -113,7 +116,7 @@ const run=async()=>{
  assert.equal(ticketLines(data[0]).length,1);
  const oldDbString=db;
  go('borrow');
- const person={pid:'DEMO13',name:'Bạn đọc mẫu',unit:'3A1',campus:'Điểm B',date:today,due:day(5)};
+ const person={pid:'DEMO13',name:'Bạn đọc mẫu',unit:'3A1',campus:'Trường TH Tân Phước 2',date:today,due:day(5)};
  const items=[{code:'GK01',book:'GK LOP 1'},{code:'GK02',book:'GK LOP 1'},{code:'GK03',book:'GK LOP 1'}];
  assert.throws(()=>prepareTicket(person,[items[0],items[0]]),/hai lần/);
  assert.throws(()=>prepareTicket({...person,due:day(-1)},items),/ngày mượn/);
@@ -122,7 +125,7 @@ const run=async()=>{
  fail=true;await save(created.save);fail=false;closeModal();
  assert.equal(db,oldDbString);assert.ok(!catalog.has('GK01'));assert.equal(journal.length,0);
  await save(created.save);await startDesktop();
- assert.equal(JSON.parse(db).version,3);assert.equal(journal.length,3);
+ assert.equal(JSON.parse(db).version,4);assert.equal(journal.length,3);
  const [one,two,three]=created.lines;
  assert.equal(ticketLines(one).length,3);
  assert.equal(inventory(rowsFor('catalog',{q:'GK LOP 1'}))[0].loaned,3);
@@ -177,6 +180,95 @@ const run=async()=>{
  db=priorDB;await startDesktop();await saveBackup();
  console.log('PASS: v2 migration, grouped and partial slips, loss, damage, renewal, year/month boundaries, rankings, audit and atomic rollback.');
 
+ // Two legacy names, an unnamed reader and a historical campus no longer on a reader.
+ const previous=JSON.parse(db);previous.version=3;delete previous.campuses;
+ previous.readers.forEach(x=>x.campus=x.pid==='HS001'?'Điểm A':'');
+ previous.records.forEach(x=>x.campus=x.pid==='HS001'?'Điểm A':'Điểm D');
+ db=JSON.stringify(previous);const frozen=db;
+ await startDesktop();
+ assert.deepEqual(sites,[...initialCampuses,'Điểm A','Điểm D']);
+ assert.equal(readers.size,2);assert.equal(data.length,2);assert.equal(db,frozen);
+ assert.equal(rowsFor('search',{campus:unassigned}).length,1);
+ assert.equal(rowsFor('history',{campus:'Điểm D'}).length,1);
+ assert.throws(()=>campusEdit('delete','Điểm D'),/còn/);
+ assert.throws(()=>campusEdit('delete','Điểm A'),/còn/);
+ assert.throws(()=>campusEdit('merge','Điểm A','Điểm A'));
+ assert.throws(()=>campusEdit('add','','  '));assert.throws(()=>campusEdit('add','','Tất cả'));
+ assert.throws(()=>campusEdit('add','',' TRƯỜNG  TH  Tân Thành 1 '),/đã có/);
+ const siteChange=async(...args)=>save(campusEdit(...args).change);
+ const dest=initialCampuses[2];
+ fail=true;await siteChange('merge','Điểm A',dest);fail=false;closeModal();
+ assert.equal(db,frozen);assert.ok(sites.includes('Điểm A'));assert.equal(readers.get('HS001').campus,'Điểm A');
+ await siteChange('merge','Điểm A',dest);await startDesktop();assert.ok(!sites.includes('Điểm A'));
+ assert.ok(journal[0].action.includes('Gộp'));
+ assert.equal(readers.get('HS001').campus,dest);assert.equal(rowsFor('history',{campus:dest}).length,1);
+ assert.equal(computeReport({...defaultsReport(),campus:dest}).total,1);
+ await siteChange('rename',dest,'Điểm kiểm tra');await startDesktop();
+ assert.equal(readers.get('HS001').campus,'Điểm kiểm tra');assert.equal(siteStats().find(x=>x.name==='Điểm kiểm tra').loans,1);
+ assert.equal(reportRows('history',rowsFor('history',{campus:'Điểm kiểm tra'}))[1][4],'Điểm kiểm tra');
+ assert.ok(!sites.includes(dest));assert.equal(sites.length,5);
+ await siteChange('add','','Tên mới');await siteChange('delete','Tên mới');
+ assert.ok(!sites.includes('Tên mới'));
+ const inputs=[templates.search,['H18','Em B','HS','4A2','ĐIỂM  KIỂM TRA '],['G9','Cô Mai','GV','Khối 2','Điểm X'],['G10','Cô An','GV','Khối 3','điểm  x'],['G9','Trùng','GV','Khối 3','Không thêm']];
+ const importSites=planImport(extractSheet({name:'Độc giả',rows:inputs},'search').rows,'search');
+ assert.deepEqual(importSites.newSites,['Điểm X']);assert.equal(importSites.conflicts,1);
+ assert.ok(!sites.includes('Điểm X'));await save(()=>applyImport(importSites,'search'));await startDesktop();
+ assert.equal(readers.get('H18').campus,'Điểm kiểm tra');
+ assert.equal(readers.get('G10').campus,'Điểm X');assert.equal(siteStats().find(x=>x.name==='Điểm X').staff,2);
+ siteLink('teachers','Điểm X');assert.equal(rowsFor('search').length,2);
+ siteLink('history','Điểm kiểm tra');assert.equal(rowsFor('history').length,1);
+ go('campuses');assert.equal(resultSheets()[0].name,'Điểm trường');assert.match(resultHTML(),/Điểm kiểm tra/);
+ assert.ok(!JSON.parse(db).campuses.includes(dest));
+ assert.throws(()=>readBackup({...JSON.parse(db),campuses:[]}));
+ assert.throws(()=>readBackup({...JSON.parse(db),campuses:['Điểm X','Điểm X']}));
+ await saveBackup();assert.deepEqual(JSON.parse(archivedCopy).campuses,sites);
+ console.log('PASS: four schools, v3 custom campus preservation, unassigned readers, merge, rename, linked deletion guard, atomic rollback, Excel, reports and backup.');
+ db=priorDB;await startDesktop();await saveBackup();
+
+ // Old loans still appear in the return desk, but not as current-year borrowing.
+ const preYearSnapshot=db;
+ const baseline=yearOf(day()),past=baseline-1;
+ assert.equal(yearOf('2026-08-31'),2025);assert.equal(yearOf('2026-09-01'),2026);
+ focusYear=String(baseline);
+ go('borrow');
+ const legacyReader={pid:'S-OLD',name:'Học sinh kiểm thử',unit:'4D',campus:sites[0],date:past+'-09-10',due:past+'-09-17'};
+ const oldBooks=[{code:'M01',book:'Năm cũ'},{code:'M02',book:'Đã trả cũ'},{code:'M03',book:'Trả năm nay'}];
+ const batch=prepareTicket(legacyReader,oldBooks);await save(batch.save);
+ await makeChange('loan',batch.lines[1].id,{...batch.lines[1],returned:past+'-09-17'});
+ returns([batch.lines[2].id]);closeModal()();await tick();
+ assert.equal(rowsFor('history',{q:'S-OLD'}).length,2);
+ assert.equal(rowsFor('history',{q:'S-OLD',year:''}).length,3);
+ assert.equal(rowsFor('history',{q:'S-OLD',year:past}).length,3);
+ assert.equal(rowsFor('return',{carry:baseline}).length,1);
+ assert.ok(yearPanel().includes('Nợ từ năm trước'));
+ assert.ok(carryTag(batch.lines[0]).includes(String(past)));
+ const annual={...defaultsReport(),period:'year',start:baseline,campus:sites[0],unit:'4D'};
+ const statsYear=computeReport(annual);
+ assert.deepEqual([statsYear.total,statsYear.received,statsYear.prior.length],[0,1,1]);
+ assert.equal(statsYear.sheets.at(-1).rows[1][6],'M01');
+ assert.equal(computeReport({...annual,start:past}).total,3);
+ carryPage(baseline,false);assert.equal(rowsFor('return')[0].code,'M01');
+ assert.equal(reportRows('history',[batch.lines[0]])[1].at(-1),yearName(past));
+ go('backup');
+ const yearDB=db,allNames=[...sites];
+ assert.match(resetPanel(),/tất cả năm học/);
+ cancelReset=true;await backupForReset();assert.equal(db,yearDB);assert.equal(resetCopy,'');cancelReset=false;
+ await backupForReset();assert.ok(resetCopy);assert.equal(JSON.parse(resetCopy).records.length,data.length);
+ $('resetWord').value='XO';$('resetWord').oninput();await finishReset();
+ assert.equal(db,yearDB);assert.equal(journal.length,JSON.parse(db).journal.length);
+ $('resetWord').value='XOA';$('resetWord').oninput();denyReset=true;await finishReset();
+ assert.equal(db,yearDB);assert.equal(catalog.size,JSON.parse(db).catalog.length);denyReset=false;closeModal();
+ await backupForReset();$('resetWord').value='XOA';$('resetWord').oninput();await finishReset();
+ await startDesktop();
+ assert.deepEqual(sites,allNames);assert.equal(data.length+readers.size+catalog.size+journal.length,0);
+ assert.deepEqual(JSON.parse(db).campuses,allNames);assert.ok(resetPanel().includes('disabled'));
+ await $('restoreFile').onchange({target:{files:[{size:resetCopy.length,text:async()=>resetCopy}]}});
+ closeModal()();await tick();await startDesktop();
+ assert.equal(data.length,JSON.parse(yearDB).records.length);assert.equal(rowsFor('return',{q:'S-OLD'}).length,1);
+ assert.equal(journal.length,JSON.parse(yearDB).journal.length+1);
+ console.log('PASS: September boundary, carry-over debt, late return counts, cancelled/failed reset, typed guard, verified backup, cleared ledger with all campuses, full restore.');
+ db=preYearSnapshot;await startDesktop();await saveBackup();
+
  const good=db;
  db=JSON.stringify({version:2,readers:[],catalog:[],records:[]});await startDesktop();assert.equal(readers.size,0);
  await $('restoreFile').onchange({target:{files:[{size:archivedCopy.length,text:async()=>archivedCopy}]}});
@@ -184,6 +276,6 @@ const run=async()=>{
  assert.throws(()=>readBackup({version:2,records:[{}],catalog:[],readers:[]}));
  db='{broken';await startDesktop();assert.equal(locked,true);assert.equal(db,'{broken');
  assert.equal(JSON.parse(good).catalog.length,1);
- console.log('PASS: clean start, 9 tabs, import, loans, duplicate rejection, returns, failure rollback, restart, backup, restore, XLSX, damaged file guard.');
+ console.log('PASS: clean start, 10 tabs, import, loans, duplicate rejection, returns, failure rollback, restart, backup, restore, XLSX, damaged file guard.');
 };
 eval(source+'\n('+run.toString()+')().catch(e=>{console.error(e);process.exitCode=1})');

@@ -1,4 +1,4 @@
-QUẢN LÝ THƯ VIỆN 1.3
+QUẢN LÝ THƯ VIỆN 1.4
 Tác giả phần mềm – Huỳnh Trung Quốc
 Hướng dẫn dùng trên Windows 11 64-bit
 
@@ -8,7 +8,7 @@ Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở b
 2. Bắt đầu với sổ trống
 Mở Danh mục sách → Tải mẫu. Dán danh sách từ Excel vào dưới hàng tiêu đề, lưu dạng .xlsx, rồi chọn Nhập Excel → Chọn tệp. Nếu danh sách có sẵn cột Tên sách thì có thể thử nhập trực tiếp. Kiểm tra trang tính, số dòng mới và dòng bị bỏ qua trước khi xác nhận.
 Mỗi bản sách cần một mã riêng. Nếu có mã cho từng cuốn, dùng mỗi mã một dòng và để trống Số lượng. Nếu nhiều cuốn cùng tên chưa có mã riêng, nhập một dòng kèm Số lượng. Những cuốn sau sẽ nhận mã tự động. Hãy định dạng cột mã là Văn bản trước khi gõ nếu mã bắt đầu bằng số 0. Mã bỏ trống được tự tạo. Dòng trùng và mã xung đột được bỏ qua.
-Mở Tra cứu để tải mẫu và nhập danh sách độc giả. Nên điền đủ Mã độc giả, Họ và tên, Đối tượng, Lớp / Tổ, Điểm trường. Chọn Học sinh hoặc Giáo viên. Có thể gõ tên điểm trường cụ thể. Giới hạn mỗi tệp nhập Excel hoặc CSV UTF-8 là 20 MB.
+Mở Tra cứu để tải mẫu và nhập danh sách độc giả. Nên điền đủ Mã độc giả, Họ và tên, Đối tượng, Lớp / Tổ, Điểm trường. Chọn Học sinh hoặc Giáo viên. Dùng tên đã có trong mục Điểm trường. Giới hạn mỗi tệp nhập Excel hoặc CSV UTF-8 là 20 MB.
 
 3. Mượn và trả
 Trong Mượn sách, chọn đối tượng, gõ mã bạn đọc và mã sách. Kiểm tra họ tên, lớp hoặc tổ, tên sách, ngày mượn và hạn trả. Hạn mặc định là 7 ngày, có thể sửa trước khi xác nhận. Bạn cũng có thể nhập trực tiếp người đọc và sách mới trên phiếu.
@@ -29,7 +29,7 @@ Nút Xóa trên dòng phiếu chỉ xóa một giao dịch sau khi bạn xác nh
 Muốn sửa tên sách, tác giả hoặc thể loại, vào Danh mục sách. Muốn sửa tên người, lớp, tổ hoặc điểm trường, vào Tra cứu. Chọn Sửa rồi Cập nhật. Thông tin đã sửa cũng áp dụng cho các phiếu liên quan. Sách hoặc độc giả đã có phiếu được giữ lại để bảo vệ lịch sử. Chỉ xóa trực tiếp sách hoặc độc giả khi không có phiếu liên quan.
 
 6. Cập nhật phần mềm từ ZIP
-Nếu đang dùng bản 1.1, hãy tạo bản sao lưu rồi đóng ứng dụng. Chạy bộ cài 1.3 bằng đúng tài khoản Windows cũ. Không cần gỡ bản cũ.
+Nếu đang dùng bản 1.1, hãy tạo bản sao lưu rồi đóng ứng dụng. Chạy bộ cài 1.4 bằng đúng tài khoản Windows cũ. Không cần gỡ bản cũ.
 Từ bản 1.2, khi có phiên bản mới hơn, tải gói ZIP của Thư viện và lưu mã đối chiếu 24 ký tự đi kèm đường dẫn tải. Mã nằm trong phần tóm tắt của lần đóng gói trên GitHub Actions. Chỉ dùng gói và mã do nguồn phát hành tin cậy cung cấp.
 Lưu xong công việc đang làm. Bấm Cập nhật từ ZIP ở góc trên bên phải, chọn tệp ZIP nguyên vẹn, xem phiên bản, dán mã đối chiếu và bấm Cập nhật. Không cần giải nén. Không lấy mã từ tệp bên trong ZIP. Nếu đang dùng bản bằng hoặc mới hơn, phần mềm sẽ báo để bạn không phải cài lại.
 Trước khi mở trình cài đặt, ứng dụng tạo một bản sao sổ đang dùng trong %LOCALAPPDATA%\ThuVienTanThanh\Data\TruocCapNhat. Nếu sổ còn trống và chưa có tệp dữ liệu thì không cần bản sao. Hãy làm theo các bước trên cửa sổ cài đặt rồi mở lại Thư viện. Bộ cài chưa ký số. Nếu Windows cảnh báo, hãy xác minh nguồn trước khi tiếp tục.
@@ -55,6 +55,22 @@ Khi tìm lại hoặc sửa xong, chọn Tình trạng → Có sẵn. Lịch s�
 Chọn Thống kê → Theo tháng, Năm học (01/09 đến 31/08) hoặc Khoảng ngày. Có thể chọn điểm trường, lớp, tổ và đối tượng. Một lần mượn ba cuốn tính một phiếu và ba lượt mượn. Xếp hạng sách và độc giả dựa trên lượt mượn trong kỳ. Các cuốn đã trả hoặc được báo mất khi đang mượn tính theo ngày xảy ra sự việc, kể cả mượn từ kỳ trước. Còn giữ và quá hạn dùng tình trạng hiện nay của các cuốn mượn trong kỳ. Dùng Xuất Excel hoặc In A4 để lấy toàn bộ kết quả.
 Nhật ký ghi nhận thao tác từ bản 1.3. Bấm từng dòng để xem trước và sau thay đổi. Có thể tìm mã, tên, lọc thao tác hoặc xuất Excel. Nhật ký lưu cùng sổ, gồm cả thông tin cũ đã sửa hoặc xóa. Phục hồi thay cả sổ và nhật ký bằng nội dung của tệp, sau đó ghi một dòng phục hồi. Hãy bảo vệ các tệp này như sổ thư viện. Nhật ký trên máy không xác định người thao tác và không có chức năng chống sửa tệp từ bên ngoài.
 
-12. Chuyển từ phiên bản 1.2
-Tạo một bản sao lưu JSON riêng trước khi cập nhật. Chọn Cập nhật từ ZIP → chọn gói ZIP nguyên vẹn của 1.3 → dán mã đối chiếu đi kèm đường dẫn tải → Cập nhật. Sau khi cài xong, mở ứng dụng bằng tài khoản Windows cũ, kiểm tra Danh mục sách, Tra cứu và Lịch sử. Nếu đã chạy bộ cài 1.3 thì không cần chọn lại ZIP 1.3.
-Phiên bản 1.3 đọc sổ và bản sao của 1.2. Khi lưu, dữ liệu chuyển sang định dạng mới có nhật ký. Nếu cần quay lại phần mềm cũ, phải dùng bản sao đã tạo trước nâng cấp. Dữ liệu phát sinh sau nâng cấp cần bản 1.3 trở lên.
+12. Cập nhật từ phiên bản 1.2 hoặc 1.3
+Tạo bản sao lưu JSON riêng. Chọn Cập nhật từ ZIP ở góc phải, mở gói nguyên vẹn của 1.4 rồi dán mã đối chiếu đi kèm đường dẫn tải. Bấm Cập nhật và làm theo cửa sổ cài đặt. Sau khi cài xong, mở Thư viện bằng tài khoản Windows cũ. Kiểm tra số cuốn sách, độc giả và lịch sử. Nếu đã chạy bộ cài 1.4 thì không cần cập nhật lại bằng ZIP 1.4.
+Bản 1.4 đọc sổ 1.2, 1.3 và lưu theo định dạng mới kèm danh sách điểm trường. Muốn quay lại bản cũ cần dùng bản sao tạo trước khi nâng cấp. Dữ liệu phát sinh sau nâng cấp cần phiên bản 1.4 trở lên.
+
+13. Quản lý điểm trường
+Chọn Điểm trường trên thanh menu. Sổ mới có sẵn Trường TH Tân Thành 1, Trường TH Tân Thành 2, Trường TH Tân Phước 1 và Trường TH Tân Phước 2. Bảng này tính tất cả năm học. Bấm số học sinh, giáo viên, lượt mượn, chưa trả hoặc quá hạn để mở danh sách tương ứng. Dòng Chưa chọn điểm trường dành cho dữ liệu còn trống. Vào Tra cứu → Sửa để bổ sung cho từng người.
+Chọn Thêm điểm trường để đăng ký tên mới. Bấm Sửa để đổi tên đồng thời trên hồ sơ, phiếu và báo cáo liên quan. Xóa chỉ áp dụng cho điểm không có hồ sơ hoặc giao dịch. Không thể xóa điểm có lịch sử, kể cả khi đã trả hết.
+Tên đã dùng ở bản cũ như Điểm A vẫn giữ riêng cho đến khi xác định đúng nơi. Hãy sao lưu trước. Bấm vào số người và lượt mượn để kiểm tra. Nếu tất cả thuộc cùng một trường đã có trong danh sách, bấm Gộp ở dòng tên cũ, chọn nơi nhận, bấm Tiếp tục, kiểm tra lại tên và số lượng rồi Xác nhận gộp. Mã độc giả, mã sách, trạng thái và ngày mượn trả được giữ nguyên. Nếu tên cũ dùng chung cho nhiều trường, hãy sửa từng độc giả trong Tra cứu.
+Khi nhập Excel độc giả, dùng cùng tên điểm trường như trên. Tên mới được báo trước trong cửa sổ kiểm tra. Chỉ xác nhận sau khi kiểm tra tên. Tệp sao lưu JSON lưu cả danh sách điểm trường, kể cả những điểm chưa có hồ sơ.
+
+14. Một sổ chung qua nhiều năm học
+Mỗi năm học tính từ 01/09 đến 31/08 năm sau. Phần mềm xác định năm học theo ngày mượn, kể cả khi nhập lại phiếu cũ. Đổi Năm học ở Trang chủ, Tra cứu, Trả sách, Lịch sử mượn trả hoặc hồ sơ bạn đọc. Chọn Tất cả năm học để xem đầy đủ. Bộ lọc giữ nguyên danh sách độc giả và kho sách. Danh mục và số lượng tồn luôn phản ánh tình trạng hiện tại.
+Khi xem một năm, các giao dịch mượn, trả hoặc báo mất trong năm đó và các cuốn còn nợ từ trước được giữ lại. Bấm Nợ từ năm trước để xem danh sách các cuốn chưa trả của các năm cũ. Một cuốn còn nợ vẫn bị chặn cho mượn lần nữa. Khi nhận lại, dùng Trả sách như bình thường.
+Trong Thống kê, chọn Năm học. Lượt mượn mới chỉ đếm cuốn có ngày mượn trong kỳ. Sách mượn năm trước và trả năm nay chỉ tăng số đã trả năm nay. Sách từ các năm cũ vẫn chưa trả được liệt kê riêng khi xuất Excel và in. Chuyển năm học không cần xóa dữ liệu.
+
+15. Làm sạch toàn bộ sổ khi thực sự cần
+Sao lưu dữ liệu → Xóa toàn bộ dữ liệu áp dụng cho tất cả năm học và mọi điểm trường, bất kể bộ lọc. Chức năng này xóa danh mục sách, độc giả, giao dịch kể cả sách chưa trả và nhật ký trong sổ hiện tại. Danh sách điểm trường cùng các tệp sao lưu đã có vẫn giữ nguyên.
+Kiểm tra số liệu và số cuốn chưa trả. Bấm Lưu bản sao và tiếp tục. Chọn một tệp JSON mới ở nơi an toàn ngoài thư mục dữ liệu, tốt nhất là USB của trường. Không sửa, đổi tên hoặc rút USB trước khi hoàn tất. Sau khi kiểm tra bản sao thành công, gõ đúng ba chữ in hoa không dấu XOA rồi bấm Xóa vĩnh viễn khỏi sổ. Có thể bấm Hủy trước bước cuối. Nếu tệp biến mất, bị sửa hoặc không thể lưu, sổ cũ được giữ nguyên.
+Để lấy lại dữ liệu, mở Sao lưu dữ liệu → Phục hồi dữ liệu, chọn bản ThuVien-truoc-khi-xoa tương ứng và kiểm tra số lượng trước khi xác nhận. Phục hồi thay toàn bộ nội dung sổ và danh sách điểm trường. Sao lưu riêng mọi dữ liệu mới trước khi phục hồi. Tệp sao lưu có thông tin cá nhân nên cần được cất giữ an toàn.
