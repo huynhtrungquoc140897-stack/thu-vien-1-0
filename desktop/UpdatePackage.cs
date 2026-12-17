@@ -41,7 +41,8 @@ namespace ThuVien {
         }
         static Version GetVersion(string path){
             var v=FileVersionInfo.GetVersionInfo(path);
-            if(v.ProductName!=Product)throw new InvalidDataException("Bộ cài không thuộc phần mềm Quản lý Thư viện.");
+            // Inno Setup pads the version resource with spaces up to its fixed field length.
+            if(!String.Equals((v.ProductName??"").TrimEnd(' ','\0'),Product,StringComparison.Ordinal))throw new InvalidDataException("Bộ cài không thuộc phần mềm Quản lý Thư viện.");
             return new Version(v.FileMajorPart,v.FileMinorPart,v.FileBuildPart,v.FilePrivatePart);
         }
         internal static UpdatePackage Inspect(string path,Version current) {

@@ -24,8 +24,16 @@ if (!(Test-Path $iscc)) {
 if ($LASTEXITCODE) {throw "Failed to compile installer"}
 $dest=Join-Path $env:RUNNER_TEMP 'ThuVienInstallTest'
 function Invoke-TestProcess([string]$exePath,[string]$options) {
-  $proc=Start-Process -FilePath $exePath -ArgumentList $options -PassThru
+  $stderrFile=Join-Path $env:RUNNER_TEMP ('tv-test-'+[Guid]::NewGuid().ToString('N')+'.log')
+  $redirect=@{}
+  if ($exePath.EndsWith('ThuVien.exe')) { $redirect.RedirectStandardError=$stderrFile }
+  $proc=Start-Process -FilePath $exePath -ArgumentList $options -PassThru @redirect
   if (!$proc.WaitForExit(90000)) { $proc.Kill(); throw "$exePath timed out" }
+  $proc.WaitForExit()
+  if (Test-Path $stderrFile) {
+    if ($proc.ExitCode -ne 0) {Get-Content $stderrFile | Write-Host}
+    Remove-Item -LiteralPath $stderrFile
+  }
   if ($proc.ExitCode -eq 22 -and $exePath.EndsWith('ThuVien.exe')) {
     Write-Warning 'WebView2 unavailable on CI. Native storage passed, GUI test skipped.'
   } elseif ($proc.ExitCode -ne 0) {throw "$exePath failed with $($proc.ExitCode)"}
