@@ -250,6 +250,41 @@ const run=async()=>{
  carryPage(baseline,false);assert.equal(rowsFor('return')[0].code,'M01');
  assert.equal(reportRows('history',[batch.lines[0]])[1].at(-1),yearName(past));
  go('backup');
+ // Compare what is shown on each campus with every linked destination.
+ const beforeTabs=encodeState();
+ assert.deepEqual(menu.map(x=>x[0]),['home','borrow','return','history','search','catalog','campuses','stats','journal','backup']);
+ for(const year of [String(baseline),String(past),'']){
+  focusYear=year;
+  for(const item of siteStats(year)){
+   const place=item.name||unassigned;
+   for(const [view,field,target] of [['students','pupils','search'],['teachers','staff','search'],['history','loans','history'],['pending','pending','return'],['late','late','return']]){
+    go('campuses');siteLink(view,place);
+    assert.equal(focusYear,year);assert.equal(page,target);assert.equal(rowsFor(page).length,item[field],view+' at '+place+' in '+year);
+    assert.ok(listbody(page).includes('Quay lại Điểm trường'));
+    returnToSource();assert.equal(page,'campuses');
+   }
+  }
+  go('stats');assert.equal(reportFilter.period,year?'year':'all');
+  const summaryRows=computeReport(reportFilter);
+  assert.equal(summaryRows.total,data.filter(x=>!year||yearOf(x.date)===Number(year)).length);
+  go('home');assert.equal(currentActivity().length,rowsFor('history',{}).length);
+  for(const [i,state] of labelStatus.slice(0,3).entries()){
+   assert.equal(counts(currentActivity())[i],rowsFor(state==='Đã trả'?'history':'return',{status:state}).length);
+  }
+ }
+ focusYear=String(baseline);
+ go('stats');reportFilter={...annual,type:'Học sinh'};
+ const f0={...reportFilter};
+ carryPage(baseline,true);assert.equal(rowsFor('return').length,1);assert.equal(filters.unit,'4D');
+ returnToSource();assert.equal(page,'stats');assert.deepEqual(reportFilter,f0);
+ go('search');selected='S-OLD';assert.ok(yearPanel().includes('Nợ từ năm trước · 1 cuốn'));
+ carryPage(baseline,false);assert.equal(filters.debtor,'S-OLD');assert.equal(rowsFor('return').length,1);
+ assert.match(summary('return',rowsFor('return')),/^1 cuốn chưa trả/);
+ go('catalog');filters.q='Năm cũ';setGroup(true);openGroup('M01');setGroup(true);assert.equal(filters.q,'Năm cũ');
+ assert.deepEqual(JSON.parse(encodeState()).records,JSON.parse(beforeTabs).records);
+ console.log('PASS: 10-tab order, dashboard links, campus counts, return by copy, scoped debt, catalog back, report scope, multiple years.');
+
+ go('backup');
  const yearDB=db,allNames=[...sites];
  assert.match(resetPanel(),/tất cả năm học/);
  cancelReset=true;await backupForReset();assert.equal(db,yearDB);assert.equal(resetCopy,'');cancelReset=false;

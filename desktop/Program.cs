@@ -115,7 +115,7 @@ namespace ThuVien {
             try{
                 string value="";
                 switch(key) {
-                    case "load": value=db.Load();break;
+                    case "load": value=db.OpenLedger();break;
                     case "choose-update":
                         pendingUpdate=null;
                         pendingUpdate=UpdatePackage.Select(this);
@@ -272,6 +272,49 @@ namespace ThuVien {
             })()");
             if(end!="true"||!db.Load().Contains("Gộp điểm trường"))throw new Exception("Campus filters, audit, date or cancel failed.");
         }
+        async Task TestNavigation(CoreWebView2 w) {
+            string checkedUI=await w.ExecuteScriptAsync(@"(()=>{
+              const check=(val,tag)=>{if(!val)throw Error(tag)};
+              const nav=key=>document.querySelector('nav [data-page='+key+']').click();
+              const change=(target,val)=>{target.value=val;target.dispatchEvent(new Event('change',{bubbles:true}))};
+              try{
+                for(const [key] of menu){
+                 nav(key);
+                 check(page===key&&document.querySelector('nav button.on').dataset.page===key&&$('screen').textContent.trim().length>10,'tab '+key);
+                }
+                nav('borrow');$('pid').value='HS13';$('pid').oninput();
+                nav('return');check(page==='borrow'&&$('dialog').textContent.includes('chưa lưu'),'draft');
+                $('cancel').click();check($('pid').value==='HS13','cancel draft');
+                nav('return');$('confirm').click();check(page==='return','leave draft');
+                nav('home');document.querySelector('.stat.green').click();
+                check(page==='history'&&rowsFor(page).length===1,'returned link');
+                $('originBack').click();check(page==='home','home back');
+                const current=String(yearOf(day())),old=String(Number(current)-1);
+                const prior={...data[0],id:1701,ticket:1701,code:'K1701',date:old+'-09-01',due:old+'-09-09',returned:'',incident:'',lostDate:''};
+                const other={...prior,id:1702,ticket:1702,code:'K1702',pid:'H-OTHER',campus:sites[0]};
+                data.push(prior,other);
+                nav('campuses');
+                change($('academicYear'),old);
+                const schoolButton=()=>Array.from(document.querySelectorAll('[data-view-site=history]')).find(x=>x.dataset.site===sites[2]);
+                check(schoolButton().textContent==='1','campus in prior year');
+                schoolButton().click();check(page==='history'&&rowsFor(page).length===1&&focusYear===old,'campus link');
+                $('originBack').click();change($('academicYear'),current);
+                check(schoolButton().textContent==='3','current with debt');
+                schoolButton().click();check(rowsFor(page).length===3,'current campus link');
+                document.querySelector('.person').click();
+                const priorLink=document.querySelector('.priorLink');
+                check(priorLink.textContent.includes('1 cuốn'),'debt in profile');
+                priorLink.click();check(page==='return'&&rowsFor(page).length===1&&rowsFor(page)[0].code==='K1701','reader debt');
+                nav('stats');change($('r-campus'),sites[2]);document.querySelector('.priorLink').click();
+                check(page==='return'&&rowsFor(page).length===1,'report link');
+                $('originBack').click();check(page==='stats'&&$('r-campus').value===sites[2],'restore report');
+                nav('history');change($('academicYear'),'');nav('stats');
+                check($('r-period').value==='all'&&computeReport(reportFilter).total===4,'all years');
+                data.splice(-2);focusYear=current;nav('home');return true;
+              }catch(e){return e.message}
+            })()");
+            if(checkedUI!="true")throw new Exception("Navigation check failed "+checkedUI);
+        }
 
         static async Task WaitFor(CoreWebView2 w,string expression) {
             for(int t=0;t<60;t++){
@@ -296,7 +339,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    await TestRecordActions(w); await Test13(w); await Test14(w); Result=0; Close();return;
+                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");

@@ -5,20 +5,22 @@ Hướng dẫn dùng trên Windows 11 64-bit
 1. Cài đặt
 Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở biểu tượng Thư viện trên màn hình. Chương trình dùng WebView2 có sẵn trên đa số máy Windows 11. Máy thiếu thành phần này cần được bổ sung Microsoft Edge WebView2 Runtime x64. Khi vận hành, phần mềm dùng tệp cục bộ và không cần Internet, máy chủ, GitHub hoặc Visual Studio.
 
+Các mục trên thanh bên được xếp theo công việc. Mượn sách, Trả sách và Lịch sử mượn trả dùng tại quầy. Tra cứu độc giả, Danh mục sách và Điểm trường dùng để quản lý danh sách. Thống kê dùng để báo cáo, Nhật ký thao tác dùng để kiểm tra thay đổi, Sao lưu dữ liệu dùng để sao lưu hoặc phục hồi. Nếu đang nhập phiếu, chọn Hủy khi có cảnh báo để tiếp tục nhập.
+
 2. Bắt đầu với sổ trống
 Mở Danh mục sách → Tải mẫu. Dán danh sách từ Excel vào dưới hàng tiêu đề, lưu dạng .xlsx, rồi chọn Nhập Excel → Chọn tệp. Nếu danh sách có sẵn cột Tên sách thì có thể thử nhập trực tiếp. Kiểm tra trang tính, số dòng mới và dòng bị bỏ qua trước khi xác nhận.
 Mỗi bản sách cần một mã riêng. Nếu có mã cho từng cuốn, dùng mỗi mã một dòng và để trống Số lượng. Nếu nhiều cuốn cùng tên chưa có mã riêng, nhập một dòng kèm Số lượng. Những cuốn sau sẽ nhận mã tự động. Hãy định dạng cột mã là Văn bản trước khi gõ nếu mã bắt đầu bằng số 0. Mã bỏ trống được tự tạo. Dòng trùng và mã xung đột được bỏ qua.
-Mở Tra cứu để tải mẫu và nhập danh sách độc giả. Nên điền đủ Mã độc giả, Họ và tên, Đối tượng, Lớp / Tổ, Điểm trường. Chọn Học sinh hoặc Giáo viên. Dùng tên đã có trong mục Điểm trường. Giới hạn mỗi tệp nhập Excel hoặc CSV UTF-8 là 20 MB.
+Mở Tra cứu độc giả để tải mẫu và nhập danh sách độc giả. Nên điền đủ Mã độc giả, Họ và tên, Đối tượng, Lớp / Tổ, Điểm trường. Chọn Học sinh hoặc Giáo viên. Dùng tên đã có trong mục Điểm trường. Giới hạn mỗi tệp nhập Excel hoặc CSV UTF-8 là 20 MB.
 
 3. Mượn và trả
 Trong Mượn sách, chọn đối tượng, gõ mã bạn đọc và mã sách. Kiểm tra họ tên, lớp hoặc tổ, tên sách, ngày mượn và hạn trả. Hạn mặc định là 7 ngày, có thể sửa trước khi xác nhận. Bạn cũng có thể nhập trực tiếp người đọc và sách mới trên phiếu.
-Trong Trả sách, tìm tên hoặc mã rồi bấm Trả sách và xác nhận. Có thể đánh dấu nhiều phiếu cần trả trước khi xác nhận chung.
+Trong Trả sách, tìm tên hoặc mã rồi bấm Trả sách và xác nhận. Mỗi dòng là một cuốn. Có thể đánh dấu nhiều cuốn cần trả trước khi xác nhận chung, kể cả khi các cuốn thuộc cùng một phiếu.
 Số Đang mượn chỉ tính sách chưa quá hạn. Tổng chưa trả bằng Đang mượn cộng Quá hạn.
-Tra cứu → chọn tên để xem hồ sơ. Trong Lịch sử mượn trả, chọn bộ lọc và thứ tự sắp xếp rồi bấm Xuất Excel hoặc In A4. Báo cáo lấy toàn bộ kết quả, kể cả các trang sau.
+Tra cứu độc giả → chọn tên để xem hồ sơ. Trong Lịch sử mượn trả, chọn bộ lọc và thứ tự sắp xếp rồi bấm Xuất Excel hoặc In A4. Báo cáo lấy toàn bộ kết quả, kể cả các trang sau.
 
 4. An toàn dữ liệu
 Sổ riêng cho một tài khoản Windows trên một máy. Chỉ dùng tài khoản được phép quản lý học sinh và khóa máy khi ra ngoài. Không đưa hồ sơ, bản sao lưu hay bảng Excel chứa dữ liệu thật lên GitHub. Thư mục dữ liệu và các bản sao ở dạng văn bản, không mã hóa riêng.
-Mỗi lần xác nhận thành công, ứng dụng lưu vào %LOCALAPPDATA%\ThuVienTanThanh\Data\thu-vien.json. Giới hạn sổ là 30 MB. Bản ngay trước lần ghi mới nhất có tên truoc-do.json. Các bản ngay trước lần cập nhật đầu tiên trong ngày có tên ngay-YYYY-MM-DD.json, giữ tối đa 7 ngày có bản sao.
+Mỗi lần xác nhận thành công, ứng dụng lưu vào %LOCALAPPDATA%\ThuVienTanThanh\Data\thu-vien.json. Giới hạn sổ là 30 MB. Bản ngay trước lần ghi mới nhất có tên truoc-do.json. Riêng khi làm sạch, các bản tự động cũ được giữ nguyên. Bản trước khi làm sạch là tệp JSON bạn vừa chọn lưu. Các bản ngay trước lần cập nhật đầu tiên trong ngày có tên ngay-YYYY-MM-DD.json, giữ tối đa 7 ngày có bản sao.
 Cuối buổi, vào Sao lưu dữ liệu → Tạo bản sao lưu. Lưu tệp JSON ở nơi an toàn ngoài máy, chẳng hạn USB của nhà trường. Tệp Excel dùng cho báo cáo. Để chuyển máy, hãy dùng tệp JSON. Trước khi phục hồi, sao lưu sổ hiện tại. Chọn tệp phục hồi, kiểm tra số lượng và xác nhận nếu muốn thay toàn bộ sổ.
 Nếu không mở được sổ, đóng phần mềm và sao chép nguyên thư mục Data tới nơi an toàn. Nhờ cán bộ CNTT đổi tên tệp hỏng, sau đó sao chép bản JSON tốt gần nhất thành thu-vien.json trong Data. Không ghi đè bản duy nhất còn lại.
 Khi cài lại ứng dụng, dùng đúng tài khoản Windows cũ. Gỡ ứng dụng giữ nguyên dữ liệu. Cần sao lưu ra thiết bị khác trước khi cài lại Windows hoặc thay ổ đĩa.
@@ -52,22 +54,22 @@ Mở Danh mục sách → Từng cuốn → Tình trạng, hoặc vào Xem phi�
 Khi tìm lại hoặc sửa xong, chọn Tình trạng → Có sẵn. Lịch sử báo mất, hỏng trước đây được giữ lại. Nếu báo nhầm, chuyển lại Có sẵn và sửa dòng trong Lịch sử mượn trả. Việc xóa phiếu không tự xóa tình trạng mất hoặc hỏng của sách.
 
 11. Thống kê và nhật ký
-Chọn Thống kê → Theo tháng, Năm học (01/09 đến 31/08) hoặc Khoảng ngày. Có thể chọn điểm trường, lớp, tổ và đối tượng. Một lần mượn ba cuốn tính một phiếu và ba lượt mượn. Xếp hạng sách và độc giả dựa trên lượt mượn trong kỳ. Các cuốn đã trả hoặc được báo mất khi đang mượn tính theo ngày xảy ra sự việc, kể cả mượn từ kỳ trước. Còn giữ và quá hạn dùng tình trạng hiện nay của các cuốn mượn trong kỳ. Dùng Xuất Excel hoặc In A4 để lấy toàn bộ kết quả.
-Nhật ký ghi nhận thao tác từ bản 1.3. Bấm từng dòng để xem trước và sau thay đổi. Có thể tìm mã, tên, lọc thao tác hoặc xuất Excel. Nhật ký lưu cùng sổ, gồm cả thông tin cũ đã sửa hoặc xóa. Phục hồi thay cả sổ và nhật ký bằng nội dung của tệp, sau đó ghi một dòng phục hồi. Hãy bảo vệ các tệp này như sổ thư viện. Nhật ký trên máy không xác định người thao tác và không có chức năng chống sửa tệp từ bên ngoài.
+Chọn Thống kê → Năm học (01/09 đến 31/08), Tất cả năm học, Theo tháng hoặc Khoảng ngày. Có thể chọn điểm trường, lớp, tổ và đối tượng. Một lần mượn ba cuốn tính một phiếu và ba lượt mượn. Xếp hạng sách và độc giả dựa trên lượt mượn trong kỳ. Các cuốn đã trả hoặc được báo mất khi đang mượn tính theo ngày xảy ra sự việc, kể cả mượn từ kỳ trước. Còn giữ và quá hạn dùng tình trạng hiện nay của các cuốn mượn trong kỳ. Dùng Xuất Excel hoặc In A4 để lấy toàn bộ kết quả.
+Nhật ký thao tác ghi nhận thao tác từ bản 1.3. Bấm từng dòng để xem trước và sau thay đổi. Có thể tìm mã, tên, lọc thao tác hoặc xuất Excel. Nhật ký lưu cùng sổ, gồm cả thông tin cũ đã sửa hoặc xóa. Phục hồi thay cả sổ và nhật ký bằng nội dung của tệp, sau đó ghi một dòng phục hồi. Hãy bảo vệ các tệp này như sổ thư viện. Nhật ký trên máy không xác định người thao tác và không có chức năng chống sửa tệp từ bên ngoài.
 
 12. Cập nhật từ phiên bản 1.2 hoặc 1.3
 Tạo bản sao lưu JSON riêng. Chọn Cập nhật từ ZIP ở góc phải, mở gói nguyên vẹn của 1.4 rồi dán mã đối chiếu đi kèm đường dẫn tải. Bấm Cập nhật và làm theo cửa sổ cài đặt. Sau khi cài xong, mở Thư viện bằng tài khoản Windows cũ. Kiểm tra số cuốn sách, độc giả và lịch sử. Nếu đã chạy bộ cài 1.4 thì không cần cập nhật lại bằng ZIP 1.4.
 Bản 1.4 đọc sổ 1.2, 1.3 và lưu theo định dạng mới kèm danh sách điểm trường. Muốn quay lại bản cũ cần dùng bản sao tạo trước khi nâng cấp. Dữ liệu phát sinh sau nâng cấp cần phiên bản 1.4 trở lên.
 
 13. Quản lý điểm trường
-Chọn Điểm trường trên thanh menu. Sổ mới có sẵn Trường TH Tân Thành 1, Trường TH Tân Thành 2, Trường TH Tân Phước 1 và Trường TH Tân Phước 2. Bảng này tính tất cả năm học. Bấm số học sinh, giáo viên, lượt mượn, chưa trả hoặc quá hạn để mở danh sách tương ứng. Dòng Chưa chọn điểm trường dành cho dữ liệu còn trống. Vào Tra cứu → Sửa để bổ sung cho từng người.
+Chọn Điểm trường trên thanh menu. Sổ mới có sẵn Trường TH Tân Thành 1, Trường TH Tân Thành 2, Trường TH Tân Phước 1 và Trường TH Tân Phước 2. Bảng này dùng chung bộ lọc Năm học với Trang chủ. Số học sinh và giáo viên tính theo danh sách hiện có. Giao dịch là số dòng trong Lịch sử mượn trả, kể cả sách nợ từ trước. Bấm Quay lại Điểm trường để xem tiếp các điểm khác. Bấm số học sinh, giáo viên, giao dịch, chưa trả hoặc quá hạn để mở danh sách tương ứng. Dòng Chưa chọn điểm trường dành cho dữ liệu còn trống. Vào Tra cứu độc giả → Sửa để bổ sung cho từng người.
 Chọn Thêm điểm trường để đăng ký tên mới. Bấm Sửa để đổi tên đồng thời trên hồ sơ, phiếu và báo cáo liên quan. Xóa chỉ áp dụng cho điểm không có hồ sơ hoặc giao dịch. Không thể xóa điểm có lịch sử, kể cả khi đã trả hết.
-Tên đã dùng ở bản cũ như Điểm A vẫn giữ riêng cho đến khi xác định đúng nơi. Hãy sao lưu trước. Bấm vào số người và lượt mượn để kiểm tra. Nếu tất cả thuộc cùng một trường đã có trong danh sách, bấm Gộp ở dòng tên cũ, chọn nơi nhận, bấm Tiếp tục, kiểm tra lại tên và số lượng rồi Xác nhận gộp. Mã độc giả, mã sách, trạng thái và ngày mượn trả được giữ nguyên. Nếu tên cũ dùng chung cho nhiều trường, hãy sửa từng độc giả trong Tra cứu.
+Tên đã dùng ở bản cũ như Điểm A vẫn giữ riêng cho đến khi xác định đúng nơi. Hãy sao lưu trước. Bấm vào số người và giao dịch để kiểm tra. Nếu tất cả thuộc cùng một trường đã có trong danh sách, bấm Gộp ở dòng tên cũ, chọn nơi nhận, bấm Tiếp tục, kiểm tra lại tên và số lượng rồi Xác nhận gộp. Mã độc giả, mã sách, trạng thái và ngày mượn trả được giữ nguyên. Nếu tên cũ dùng chung cho nhiều trường, hãy sửa từng độc giả trong Tra cứu.
 Khi nhập Excel độc giả, dùng cùng tên điểm trường như trên. Tên mới được báo trước trong cửa sổ kiểm tra. Chỉ xác nhận sau khi kiểm tra tên. Tệp sao lưu JSON lưu cả danh sách điểm trường, kể cả những điểm chưa có hồ sơ.
 
 14. Một sổ chung qua nhiều năm học
-Mỗi năm học tính từ 01/09 đến 31/08 năm sau. Phần mềm xác định năm học theo ngày mượn, kể cả khi nhập lại phiếu cũ. Đổi Năm học ở Trang chủ, Tra cứu, Trả sách, Lịch sử mượn trả hoặc hồ sơ bạn đọc. Chọn Tất cả năm học để xem đầy đủ. Bộ lọc giữ nguyên danh sách độc giả và kho sách. Danh mục và số lượng tồn luôn phản ánh tình trạng hiện tại.
-Khi xem một năm, các giao dịch mượn, trả hoặc báo mất trong năm đó và các cuốn còn nợ từ trước được giữ lại. Bấm Nợ từ năm trước để xem danh sách các cuốn chưa trả của các năm cũ. Một cuốn còn nợ vẫn bị chặn cho mượn lần nữa. Khi nhận lại, dùng Trả sách như bình thường.
+Mỗi năm học tính từ 01/09 đến 31/08 năm sau. Phần mềm xác định năm học theo ngày mượn, kể cả khi nhập lại phiếu cũ. Đổi Năm học ở Trang chủ, Tra cứu độc giả, Trả sách, Điểm trường, Lịch sử mượn trả hoặc hồ sơ bạn đọc. Chọn Tất cả năm học để xem đầy đủ. Bộ lọc giữ nguyên danh sách độc giả và kho sách. Danh mục và số lượng tồn luôn phản ánh tình trạng hiện tại.
+Khi xem một năm, các giao dịch mượn, trả hoặc báo mất trong năm đó và các cuốn còn nợ từ trước được giữ lại. Bấm Nợ từ năm trước để xem danh sách các cuốn chưa trả của các năm cũ. Trong hồ sơ bạn đọc, nút này chỉ mở các cuốn chính người đó còn nợ. Trong danh sách đã chọn điểm trường hoặc lớp, nút này giữ lại điểm trường và lớp. Một cuốn còn nợ vẫn bị chặn cho mượn lần nữa. Khi nhận lại, dùng Trả sách như bình thường.
 Trong Thống kê, chọn Năm học. Lượt mượn mới chỉ đếm cuốn có ngày mượn trong kỳ. Sách mượn năm trước và trả năm nay chỉ tăng số đã trả năm nay. Sách từ các năm cũ vẫn chưa trả được liệt kê riêng khi xuất Excel và in. Chuyển năm học không cần xóa dữ liệu.
 
 15. Làm sạch toàn bộ sổ khi thực sự cần

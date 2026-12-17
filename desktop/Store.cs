@@ -81,10 +81,16 @@ namespace ThuVien {
                 }
             }
             WriteAtomic(FileName,Utf.GetBytes(text),Previous);
+            openedRevision=text;ForgetReset();
         }
         // A reset requires a new, verified backup of the exact ledger revision.
         // No backup files are removed by this operation.
-        string clearFile, clearCopy, clearRevision;
+        string clearFile, clearCopy, clearRevision, openedRevision;
+        internal string OpenLedger(){
+            ForgetReset();
+            openedRevision=Load();
+            return openedRevision;
+        }
         internal void ForgetReset(){
             clearFile=null;clearCopy=null;clearRevision=null;
         }
@@ -97,6 +103,7 @@ namespace ThuVien {
                 throw new IOException("Chọn tên tệp .json mới bên ngoài thư mục dữ liệu.");
             if(File.Exists(path))throw new IOException("Tên tệp đã tồn tại. Hãy lưu thành một bản sao mới.");
             string current=Load();
+            if(current!=openedRevision)throw new IOException("Sổ trên máy đã thay đổi. Hãy mở lại phần mềm và kiểm tra dữ liệu.");
             if(String.IsNullOrEmpty(current))throw new IOException("Không tìm thấy sổ hiện tại.");
             // CreateNew also protects an existing file if a name collision occurs after the dialog.
             var bytes=Utf.GetBytes(text);
@@ -123,7 +130,9 @@ namespace ThuVien {
                 if(input.Length!=Utf.GetByteCount(snapshot))throw new IOException("Bản sao đã thay đổi.");
                 using(var reader=new StreamReader(input,Utf,false)){
                     if(reader.ReadToEnd()!=snapshot)throw new IOException("Bản sao đã thay đổi.");
-                    Save(empty);
+                    // Normal saves rotate daily copies. A reset must preserve existing backups.
+                    WriteAtomic(FileName,Utf.GetBytes(empty),File.Exists(Previous)?null:Previous);
+                    openedRevision=empty;
                 }
             }
         }
@@ -147,6 +156,28 @@ namespace ThuVien {
                     throw new Exception("Bad reset or missing recovery copy.");
                 db.Save(File.ReadAllText(good,Utf));
                 if(db.Load()!=full)throw new Exception("Reset restore failed.");
+                var before=File.ReadAllText(db.Previous,Utf);
+                string stale=target+"-stale.json";
+                File.WriteAllText(db.FileName,clean,Utf);
+                try{db.PrepareReset(stale,full);throw new Exception("Outdated ledger accepted.");}catch(IOException){}
+                if(File.Exists(stale)||db.OpenLedger()!=clean)throw new Exception("External change was ignored.");
+                File.WriteAllText(db.FileName,full,Utf);
+                if(db.OpenLedger()!=full)throw new Exception("Could not reload the ledger.");
+                db.PrepareReset(stale,full);
+                File.WriteAllText(db.FileName,clean,Utf);
+                try{db.CommitReset(clean);throw new Exception("Changed ledger accepted.");}catch(IOException){}
+                File.WriteAllText(db.FileName,full,Utf);
+                db.OpenLedger();
+                string last=target+"-final.json";
+                db.PrepareReset(last,full);
+                try{db.CommitReset(clean.Replace("Cơ sở thử","Điểm khác"));throw new Exception("Campus changed.");}
+                catch(InvalidDataException){}
+                for(int k=1;k<=7;k++)File.WriteAllText(Path.Combine(folder,"ngay-2020-02-0"+k+".json"),full,Utf);
+                var copies=Directory.GetFiles(folder,"*.json").Where(x=>x!=db.FileName).ToDictionary(x=>x,x=>File.ReadAllText(x,Utf));
+                db.PrepareReset(target+"-keep.json",full);
+                db.CommitReset(clean);
+                if(db.Load()!=clean||copies.Any(x=>!File.Exists(x.Key)||File.ReadAllText(x.Key,Utf)!=x.Value)||File.ReadAllText(db.Previous,Utf)!=before)
+                    throw new Exception("Reset rotated or removed a previous backup.");
             }
         }
 
