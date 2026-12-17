@@ -1,19 +1,11 @@
-const desktopVersion="1.2.0";
+const desktopVersion="1.3.0";
 // Windows host. Only the installed copy connects to the local data file.
-let outstanding = null, locked = false, lastId = 0;
-const host = window.chrome && window.chrome.webview;
-function newId() {
- lastId = Math.max(Date.now(), lastId + 1);
- while (data.some(x => x.id === lastId)) lastId++;
- return lastId;
-}
-function encodeState(){
- return JSON.stringify({version:2,records:data,catalog:[...catalog.values()],
-    readers:[...readers.values()],created:new Date().toISOString(),lastBackup});
-}
+let outstanding=null,locked=false;
+const host=window.chrome&&window.chrome.webview;
+function encodeState(){return JSON.stringify(stateObject())}
 function applyState(x){
  const checkedState=readBackup(x);
- data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;
+ data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;journal=checkedState.events;
  lastBackup=typeof x.lastBackup==='string'?x.lastBackup:'Chưa tạo bản sao';
 }
 function saving(value){
@@ -96,13 +88,6 @@ setInterval(()=>{
  const t=$('clock').lastElementChild;if(t)t.textContent=nowTime()
 },30000);
 
-function validDates(x){
- const valid=v=>{
-  const d=new Date(v+'T00:00:00Z');
-  return !isNaN(+d)&&d.toISOString().slice(0,10)===v
- };
- return valid(x.date)&&valid(x.due)&&x.date<=x.due&&(!x.returned||(valid(x.returned)&&x.returned>=x.date));
-}
 function welcome(){
  const text=catalog.size?'Chọn Mượn sách để lập phiếu đầu tiên. Có thể nhập mã độc giả hoặc thêm người mới ngay trên phiếu.':'Nhập danh mục từ Excel hoặc lập phiếu mượn đầu tiên. Mỗi cuốn sách cần có một mã riêng.';
  return '<div class="deskNote"><b>Chưa có giao dịch</b>'+text+'<br>'+btn(catalog.size?'Mượn sách':'Danh mục sách','primary',catalog.size?'data-page="borrow"':'data-page="catalog"','book')+'</div>';

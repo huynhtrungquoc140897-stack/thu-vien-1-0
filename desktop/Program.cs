@@ -185,6 +185,41 @@ namespace ThuVien {
             if(!db.Load().Contains("Tên mới")||!db.Load().Contains("Tên sách mới"))
                 throw new Exception("Updated data not saved.");
         }
+        async Task Test13(CoreWebView2 w) {
+            string startedOK=await w.ExecuteScriptAsync(@"(()=>{
+                if(!document.querySelector('.credit').textContent.includes('Huỳnh Trung Quốc'))return false;
+                go('borrow');$('pid').value='HS13';$('name').value='Minh mẫu';$('unit').value='5A2';
+                menuSize(false);$('menuSwitch').click();
+                if(!document.querySelector('.app.navSmall')||$('menuSwitch').getAttribute('aria-expanded')!=='false')return false;
+                $('menuSwitch').click();
+                if(document.querySelector('.app.navSmall')||$('pid').value!=='HS13')return false;
+                $('code').value='A01';$('book').value='Tập đọc';$('stageCopy').click();
+                if(basket.length!==1)return false;
+                $('code').value='A02';$('book').value='Tập đọc';
+                $('loan').requestSubmit();return true;
+            })()");
+            if(startedOK!="true")throw new Exception("Sidebar, credit or multi-book control unavailable.");
+            await WaitFor(w,"!outstanding&&page==='home'&&data.length===2&&ticketLines(data[0]).length===2");
+            await w.ExecuteScriptAsync(@"go('history');document.querySelector('[data-renew]').click();$('saveOp').click()");
+            await WaitFor(w,"!outstanding&&data.some(r=>r.renewals===1)");
+            await w.ExecuteScriptAsync(@"document.querySelector('[data-ticket]').click();document.querySelector('#dialog [data-return]').click();$('confirm').click()");
+            await WaitFor(w,"!outstanding&&data.filter(r=>r.returned).length===1&&receiptHTML(data[0],true).includes('PHIẾU TRẢ SÁCH')");
+            await w.ExecuteScriptAsync(@"go('catalog');document.querySelector('[data-condition=A02]').click();$('cond').value='Mất';$('cond').onchange();$('saveOp').click()");
+            await WaitFor(w,"!outstanding&&catalog.get('A02').condition==='Mất'&&data.some(x=>!!x.lostDate)");
+            string verified=await w.ExecuteScriptAsync(@"(()=>{
+                document.querySelector('[data-view=titles]').click();
+                if(!document.querySelector('.volumes')||!document.querySelector('[data-volume=A01]'))return false;
+                go('stats');
+                const metric=computeReport(reportFilter);
+                if(metric.total!==2||metric.received!==1||metric.count!==1||metric.lost!==1)return false;
+                if(!document.querySelector('.rankItem')||!resultHTML().includes('Tập đọc'))return false;
+                go('journal');
+                return document.querySelectorAll('details.auditItem').length>=5&&journal.some(x=>x.action==='Gia hạn');
+            })()");
+            if(verified!="true"||!db.Load().Contains("Gia hạn"))throw new Exception("Catalog, report or journal did not reflect transactions.");
+        }
+
+
         static async Task WaitFor(CoreWebView2 w,string expression) {
             for(int t=0;t<60;t++){
                 await Task.Delay(100);
@@ -196,7 +231,7 @@ namespace ThuVien {
             for(int n=0;n<150;n++){
                 await Task.Delay(100);
                 if(started && await w.ExecuteScriptAsync("document.body.dataset.ready")=="\"true\""){
-                    if(await w.ExecuteScriptAsync("document.querySelectorAll('nav button').length")!="7")
+                    if(await w.ExecuteScriptAsync("document.querySelectorAll('nav button').length")!="9")
                         throw new Exception("Missing tabs.");
                     await w.ExecuteScriptAsync("go('borrow');$('pid').value='T1';$('name').value='Mẫu An';$('unit').value='5A1';$('code').value='S1';$('book').value='Sách kiểm tra';$('loan').requestSubmit();");
                     for(int k=0;k<70;k++){
@@ -208,7 +243,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    await TestRecordActions(w); Result=0; Close();return;
+                                    await TestRecordActions(w); await Test13(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");

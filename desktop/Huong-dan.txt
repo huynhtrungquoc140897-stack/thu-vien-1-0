@@ -1,4 +1,5 @@
-QUẢN LÝ THƯ VIỆN 1.2
+QUẢN LÝ THƯ VIỆN 1.3
+Tác giả phần mềm – Huỳnh Trung Quốc
 Hướng dẫn dùng trên Windows 11 64-bit
 
 1. Cài đặt
@@ -6,7 +7,7 @@ Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở b
 
 2. Bắt đầu với sổ trống
 Mở Danh mục sách → Tải mẫu. Dán danh sách từ Excel vào dưới hàng tiêu đề, lưu dạng .xlsx, rồi chọn Nhập Excel → Chọn tệp. Nếu danh sách có sẵn cột Tên sách thì có thể thử nhập trực tiếp. Kiểm tra trang tính, số dòng mới và dòng bị bỏ qua trước khi xác nhận.
-Mỗi bản sách cần một mã riêng. Với ba cuốn cùng tên, dùng ba dòng với ba mã khác nhau. Hãy định dạng cột mã là Văn bản trước khi gõ nếu mã bắt đầu bằng số 0. Mã bỏ trống được tự tạo. Dòng trùng và mã xung đột được bỏ qua.
+Mỗi bản sách cần một mã riêng. Nếu có mã cho từng cuốn, dùng mỗi mã một dòng và để trống Số lượng. Nếu nhiều cuốn cùng tên chưa có mã riêng, nhập một dòng kèm Số lượng. Những cuốn sau sẽ nhận mã tự động. Hãy định dạng cột mã là Văn bản trước khi gõ nếu mã bắt đầu bằng số 0. Mã bỏ trống được tự tạo. Dòng trùng và mã xung đột được bỏ qua.
 Mở Tra cứu để tải mẫu và nhập danh sách độc giả. Nên điền đủ Mã độc giả, Họ và tên, Đối tượng, Lớp / Tổ, Điểm trường. Chọn Học sinh hoặc Giáo viên. Có thể gõ tên điểm trường cụ thể. Giới hạn mỗi tệp nhập Excel hoặc CSV UTF-8 là 20 MB.
 
 3. Mượn và trả
@@ -24,12 +25,36 @@ Khi cài lại ứng dụng, dùng đúng tài khoản Windows cũ. Gỡ ứng d
 
 5. Sửa, cập nhật và xóa
 Trong Lịch sử mượn trả hoặc hồ sơ của độc giả, chọn Sửa ngay trên dòng cần chỉnh. Kiểm tra mã độc giả, mã sách và ngày tháng. Nếu ghi trả nhầm, chọn Chưa trả. Nếu chọn Đã trả, điền ngày trả. Bấm Cập nhật để lưu hoặc Hủy để thoát. Phần mềm ngăn hai phiếu chưa trả trùng mã sách.
-Nút Xóa trên dòng phiếu chỉ xóa một giao dịch sau khi bạn xác nhận. Xóa phiếu mượn chưa trả làm cuốn sách trở lại trạng thái có sẵn. Khi nhận lại sách bình thường, hãy bấm Trả sách để giữ lịch sử.
+Nút Xóa trên dòng phiếu chỉ xóa một giao dịch sau khi bạn xác nhận. Xóa dòng mượn chưa trả làm cuốn sách trở lại trạng thái có sẵn. Khi nhận lại sách bình thường, hãy bấm Trả sách để giữ lịch sử.
 Muốn sửa tên sách, tác giả hoặc thể loại, vào Danh mục sách. Muốn sửa tên người, lớp, tổ hoặc điểm trường, vào Tra cứu. Chọn Sửa rồi Cập nhật. Thông tin đã sửa cũng áp dụng cho các phiếu liên quan. Sách hoặc độc giả đã có phiếu được giữ lại để bảo vệ lịch sử. Chỉ xóa trực tiếp sách hoặc độc giả khi không có phiếu liên quan.
 
 6. Cập nhật phần mềm từ ZIP
-Nếu đang dùng bản 1.1, hãy tạo bản sao lưu rồi đóng ứng dụng. Chạy bộ cài 1.2 bằng đúng tài khoản Windows cũ. Không cần gỡ bản cũ.
+Nếu đang dùng bản 1.1, hãy tạo bản sao lưu rồi đóng ứng dụng. Chạy bộ cài 1.3 bằng đúng tài khoản Windows cũ. Không cần gỡ bản cũ.
 Từ bản 1.2, khi có phiên bản mới hơn, tải gói ZIP của Thư viện và lưu mã đối chiếu 24 ký tự đi kèm đường dẫn tải. Mã nằm trong phần tóm tắt của lần đóng gói trên GitHub Actions. Chỉ dùng gói và mã do nguồn phát hành tin cậy cung cấp.
 Lưu xong công việc đang làm. Bấm Cập nhật từ ZIP ở góc trên bên phải, chọn tệp ZIP nguyên vẹn, xem phiên bản, dán mã đối chiếu và bấm Cập nhật. Không cần giải nén. Không lấy mã từ tệp bên trong ZIP. Nếu đang dùng bản bằng hoặc mới hơn, phần mềm sẽ báo để bạn không phải cài lại.
 Trước khi mở trình cài đặt, ứng dụng tạo một bản sao sổ đang dùng trong %LOCALAPPDATA%\ThuVienTanThanh\Data\TruocCapNhat. Nếu sổ còn trống và chưa có tệp dữ liệu thì không cần bản sao. Hãy làm theo các bước trên cửa sổ cài đặt rồi mở lại Thư viện. Bộ cài chưa ký số. Nếu Windows cảnh báo, hãy xác minh nguồn trước khi tiếp tục.
 Nút cập nhật dành cho phần mềm. Muốn nhập danh sách, dùng Nhập Excel. Muốn khôi phục sổ, dùng Phục hồi dữ liệu với tệp JSON.
+
+7. Điểm mới của phiên bản 1.3
+Nút ☰ ở góc trên trái thu gọn hoặc mở rộng menu, giữ nguyên các ô đang nhập. Trên máy có màn hình rộng, khi thu gọn bạn vẫn dùng được biểu tượng của từng mục. Di chuột lên biểu tượng để xem tên. Ở cửa sổ hẹp, bấm ☰ lần nữa để hiện các mục.
+
+8. Đầu sách và từng bản sách
+Trong Danh mục sách, bấm Theo đầu sách để xem tổng, có sẵn, đang mượn (gồm quá hạn), hư hỏng và mất. Cách gom dựa trên tên sách, tác giả và năm xuất bản, bỏ qua hoa thường và khoảng trắng thừa. Kiểm tra ba trường này nếu hai ấn bản cần tách riêng. Bấm Xem mã để mở các cuốn trong một nhóm.
+Chọn Thêm sách, nhập mã cuốn đầu tiên và số lượng (1 đến 1.000). Mỗi cuốn sau được cấp mã TV riêng. Có thể ghi năm xuất bản và vị trí kệ. Nên xuất Excel để kiểm tra các mã trước khi dán nhãn sách.
+
+9. Một phiếu nhiều cuốn và in riêng
+Trong Mượn sách, nhập người mượn một lần. Chọn mã và bấm Thêm vào phiếu cho từng cuốn. Dùng Bỏ để bỏ một cuốn trước khi lưu. Phím Enter tại ô Mã sách thêm cuốn vào phiếu. Kiểm tra ngày mượn, hạn trả và danh sách cuốn, bấm Xác nhận mượn sách. Nếu chỉ có một cuốn, bạn cũng có thể điền mã và tên rồi xác nhận trực tiếp.
+Trong Lịch sử mượn trả hoặc hồ sơ bạn đọc, chọn Xem phiếu. In phiếu mượn liệt kê các cuốn cùng phiếu. In phiếu trả liệt kê các cuốn đã thực sự nhận lại trên phiếu đó, kèm ngày trả, kể cả các lần trả trước. Có thể in ngay sau giao dịch hoặc in lại về sau. Mỗi cuốn trong cùng phiếu có thể trả, gia hạn, sửa hoặc xóa riêng. Đổi người mượn hoặc ngày mượn của một cuốn trong phiếu nhiều cuốn sẽ tách cuốn đó thành phiếu riêng. Các giao dịch cũ có mã phiếu riêng theo từng dòng.
+Gia hạn dùng cho sách chưa trả. Phần mềm đề xuất thêm 7 ngày kể từ hạn cũ hoặc từ hôm nay nếu đã quá hạn. Có thể chọn hạn khác sau hạn cũ và từ hôm nay trở đi. Bấm Xác nhận để lưu.
+
+10. Xử lý mất, hỏng và tìm lại sách
+Mở Danh mục sách → Từng cuốn → Tình trạng, hoặc vào Xem phiếu → Mất / hỏng. Kiểm tra đúng mã cuốn trước khi chọn và ghi chú. Với sách đang cho mượn, Mất kết thúc dòng mượn hôm nay và ghi ngày báo mất riêng. Chỉ chọn Hư hỏng khi đã nhận lại cuốn sách, vì thao tác đó ghi nhận đã trả hôm nay. Cuốn hỏng hoặc mất được tạm ngừng cho mượn.
+Khi tìm lại hoặc sửa xong, chọn Tình trạng → Có sẵn. Lịch sử báo mất, hỏng trước đây được giữ lại. Nếu báo nhầm, chuyển lại Có sẵn và sửa dòng trong Lịch sử mượn trả. Việc xóa phiếu không tự xóa tình trạng mất hoặc hỏng của sách.
+
+11. Thống kê và nhật ký
+Chọn Thống kê → Theo tháng, Năm học (01/09 đến 31/08) hoặc Khoảng ngày. Có thể chọn điểm trường, lớp, tổ và đối tượng. Một lần mượn ba cuốn tính một phiếu và ba lượt mượn. Xếp hạng sách và độc giả dựa trên lượt mượn trong kỳ. Các cuốn đã trả hoặc được báo mất khi đang mượn tính theo ngày xảy ra sự việc, kể cả mượn từ kỳ trước. Còn giữ và quá hạn dùng tình trạng hiện nay của các cuốn mượn trong kỳ. Dùng Xuất Excel hoặc In A4 để lấy toàn bộ kết quả.
+Nhật ký ghi nhận thao tác từ bản 1.3. Bấm từng dòng để xem trước và sau thay đổi. Có thể tìm mã, tên, lọc thao tác hoặc xuất Excel. Nhật ký lưu cùng sổ, gồm cả thông tin cũ đã sửa hoặc xóa. Phục hồi thay cả sổ và nhật ký bằng nội dung của tệp, sau đó ghi một dòng phục hồi. Hãy bảo vệ các tệp này như sổ thư viện. Nhật ký trên máy không xác định người thao tác và không có chức năng chống sửa tệp từ bên ngoài.
+
+12. Chuyển từ phiên bản 1.2
+Tạo một bản sao lưu JSON riêng trước khi cập nhật. Chọn Cập nhật từ ZIP → chọn gói ZIP nguyên vẹn của 1.3 → dán mã đối chiếu đi kèm đường dẫn tải → Cập nhật. Sau khi cài xong, mở ứng dụng bằng tài khoản Windows cũ, kiểm tra Danh mục sách, Tra cứu và Lịch sử. Nếu đã chạy bộ cài 1.3 thì không cần chọn lại ZIP 1.3.
+Phiên bản 1.3 đọc sổ và bản sao của 1.2. Khi lưu, dữ liệu chuyển sang định dạng mới có nhật ký. Nếu cần quay lại phần mềm cũ, phải dùng bản sao đã tạo trước nâng cấp. Dữ liệu phát sinh sau nâng cấp cần bản 1.3 trở lên.

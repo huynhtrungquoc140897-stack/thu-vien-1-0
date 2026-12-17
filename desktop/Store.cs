@@ -28,7 +28,9 @@ namespace ThuVien {
             if (Utf.GetByteCount(text) > Limit) throw new InvalidDataException("Sổ vượt giới hạn 30 MB. Hãy sao lưu và liên hệ người phụ trách.");
             var serializer = new JavaScriptSerializer { MaxJsonLength = Limit, RecursionLimit = 25 };
             var obj = serializer.DeserializeObject(text) as Dictionary<string, object>;
-            if (obj == null || !obj.ContainsKey("version") || Convert.ToInt32(obj["version"]) != 2 ||
+            int version=obj!=null&&obj.ContainsKey("version")?Convert.ToInt32(obj["version"]):0;
+            if ((version!=2&&version!=3) ||
+                (version==3&&(!obj.ContainsKey("journal")||!(obj["journal"] is object[]))) ||
                 new []{"records","readers","catalog"}.Any(k => !obj.ContainsKey(k) || !(obj[k] is object[])))
                 throw new InvalidDataException("Tệp dữ liệu không đúng định dạng.");
         }
