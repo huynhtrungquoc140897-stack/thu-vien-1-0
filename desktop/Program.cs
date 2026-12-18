@@ -356,7 +356,9 @@ namespace ThuVien {
                    input(search,'Tên sách rất dài',true);
                    check(!filters.q,'IME repainted before completion');
                    search.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
-                   check(rowsFor('catalog').length===1&&Math.abs(nextRowWidth()-wide)<1,'result columns resized');
+                   check(rowsFor('catalog').length===1,'Vietnamese query not applied: '+filters.q+' / '+rowsFor('catalog').length);
+                   const widthAfterSearch=nextRowWidth();
+                   check(Math.abs(widthAfterSearch-wide)<1,'result columns resized '+wide+' to '+widthAfterSearch);
                    input(search,'Không có sách này');
                    check(!rowsFor('catalog').length&&stable(controls,measure('#controls'))&&stable(app,measure('.window')),'no results moved controls');
                    input(search,'Thư viện');

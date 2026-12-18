@@ -508,7 +508,7 @@ select{appearance:none;background:#fff linear-gradient(45deg,transparent 50%,#3d
 
 /* Keep the viewport and columns stable while the result list changes. */
 @media screen {
- html { overflow-y: auto; scrollbar-gutter: stable; }
+ html { overflow-y: scroll; scrollbar-gutter: stable; }
  .app { min-width: 0; }
  .main, .card, .section-grid > *, .editGrid > * { min-width: 0; }
  .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1830,7 +1830,7 @@ function bindList(){
   updateList();
  };
  search.oninput=ev=>{if(!ev.isComposing)applyQuery()};
- search.oncompositionend=applyQuery;
+ search.addEventListener('compositionend',applyQuery);
  $('controls').onchange=ev=>{
   const k=ev.target.dataset.filter;if(!k)return;
   filters[k]=ev.target.value;
