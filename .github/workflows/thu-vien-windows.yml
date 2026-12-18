@@ -6,20 +6,38 @@ on:
     paths:
       - 'desktop/**'
       - 'index.html'
+      - '.github/workflows/thu-vien-windows.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: windows-setup-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   package:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build and test the offline Windows application
+      - name: Retrieve the published 1.6.0 installer for the upgrade test
+        id: baseline
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ThuVien-Windows-x64
+          run-id: 50212914047
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ThuVienBaseline
+      - name: Check out the released 1.6.0 source if its artifact has expired
+        if: steps.baseline.outcome == 'failure'
+        uses: actions/checkout@v4
+        with:
+          ref: b1c180482739a9a7083b8199f2bbb0b2115d8c93
+          path: .baseline-1.6.0
+          persist-credentials: false
+      - name: Build, test fresh installation, and test upgrade from 1.6.0
         shell: pwsh
         run: ./desktop/build.ps1
       - name: Save Windows installer

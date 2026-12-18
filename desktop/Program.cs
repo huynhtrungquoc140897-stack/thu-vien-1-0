@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -10,13 +11,16 @@ namespace ThuVien {
     internal static class Program {
         [STAThread]
         static int Main(string[] args) {
-            bool checking = args.Length==3 && args[0]=="--test-update";
-            bool testing = checking || (args.Length==1 && args[0]=="--test");
-            string root = testing ? Path.Combine(Path.GetTempPath(),"ThuVienTest."+Guid.NewGuid().ToString("N")) :
+            string mode=args.Length>0?args[0]:"";
+            bool regression=mode=="--test"&&args.Length==1;
+            bool lifecycle=mode=="--test-fresh"||mode=="--test-reopen"||mode=="--test-upgrade"||mode=="--test-empty-upgrade";
+            Guid runId=Guid.NewGuid();
+            if(lifecycle&&(args.Length!=2||!Guid.TryParseExact(args[1],"N",out runId)))return 2;
+            bool testing=regression||lifecycle;
+            string root=testing?Path.Combine(Path.GetTempPath(),"ThuVienTest."+runId.ToString("N")):
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ThuVienTanThanh");
             try {
-                if(checking) {UpdateTests.Check(root,args[1],args[2]);return 0;}
-                if(testing)Store.Test(Path.Combine(root,"StorageTest"));
+                if(regression)Store.Test(Path.Combine(root,"StorageTest"));
                 try {
                     if (string.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString()))
                         throw new InvalidOperationException("Không tìm thấy Microsoft Edge WebView2 Runtime.");
@@ -27,7 +31,7 @@ namespace ThuVien {
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 using(var db=new Store(Path.Combine(root,"Data")))
-                using(var ui=new MainWindow(db,root,testing)){
+                using(var ui=new MainWindow(db,root,testing?mode:null)){
                     Application.Run(ui);
                     return ui.Result;
                 }
@@ -36,25 +40,25 @@ namespace ThuVien {
                 else MessageBox.Show(ex.Message,"Quản lý Thư viện",MessageBoxButtons.OK,MessageBoxIcon.Error);
                 return 1;
             } finally {
-                if(testing && Directory.Exists(root))try{Directory.Delete(root,true);}catch{}
+                if(regression && Directory.Exists(root))try{Directory.Delete(root,true);}catch{}
             }
         }
     }
 
-    internal sealed class MainWindow:Form {
+    internal sealed partial class MainWindow:Form {
         readonly WebView2 view=new WebView2{Dock=DockStyle.Fill};
         readonly Label loading=new Label{Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Text="Đang mở Thư viện…",ForeColor=Color.FromArgb(20,73,150),BackColor=Color.AliceBlue};
         readonly Uri page = new Uri(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ThuVien.html"));
         readonly bool testing;
         readonly Store db;
         readonly string profile, userRoot;
-        UpdatePackage pendingUpdate;
+        readonly string testMode;
         bool busy, started;
         internal int Result {get; private set;}
-        internal MainWindow(Store data,string root,bool test) {
-            db=data;testing=test;userRoot=root;UpdatePackage.CleanStaging(root);profile=Path.Combine(root,"WebView2");
-            Result=test?2:0;
-            Text="Quản lý Thư viện "+UpdatePackage.Current.ToString(3);
+        internal MainWindow(Store data,string root,string test) {
+            db=data;testMode=test;testing=test!=null;userRoot=root;profile=Path.Combine(root,"WebView2");
+            Result=testing?2:0;
+            Text="Quản lý Thư viện "+Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
             Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition=FormStartPosition.CenterScreen;
             Size=new Size(1280,800);MinimumSize=new Size(700,510);
@@ -92,7 +96,8 @@ namespace ThuVien {
                     started=true;loading.Visible=false;
                 };
                 w.Navigate(page.AbsoluteUri);
-                if(testing)await TestUI(w);
+                if(testMode=="--test")await TestUI(w);
+                else if(testing)await RunLifecycleTest(w);
             } catch(Exception ex) { if(!IsDisposed)Fail(ex); }
         }
         bool SamePage(string raw) {
@@ -116,17 +121,9 @@ namespace ThuVien {
                 string value="";
                 switch(key) {
                     case "load": value=db.OpenLedger();break;
-                    case "choose-update":
-                        pendingUpdate=null;
-                        pendingUpdate=UpdatePackage.Select(this);
-                        value=pendingUpdate?.Display??"";
+                    case "legacy-install":
+                        value=File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"legacy-install.flag"))?"yes":"";
                         break;
-                    case "run-update":
-                        if(pendingUpdate==null)throw new InvalidOperationException("Hãy chọn lại gói ZIP.");
-                        pendingUpdate.Run(content,db,userRoot);
-                        pendingUpdate=null;
-                        BeginInvoke(new Action(Close));
-                        return;
                     case "save": db.Save(content);break;
                     case "prepare-reset":
                         db.ForgetReset();
@@ -161,24 +158,30 @@ namespace ThuVien {
         }
         string Export(string name,byte[] data,bool excel) {
             string extension=excel?".xlsx":".json";
-            using(var dialog=new SaveFileDialog()){
-                dialog.Title=excel?"Xuất Excel":"Tạo bản sao lưu";
-                dialog.FileName=name;dialog.Filter=excel?"Excel (*.xlsx)|*.xlsx":"Thư viện (*.json)|*.json";
-                dialog.DefaultExt=extension.TrimStart('.');dialog.AddExtension=true;
-                dialog.OverwritePrompt=true;dialog.RestoreDirectory=true;
-                if(dialog.ShowDialog(this)!=DialogResult.OK)return "cancelled";
-                string target=Path.GetFullPath(dialog.FileName);
-                if(!target.EndsWith(extension,StringComparison.OrdinalIgnoreCase) ||
-                   target.StartsWith(db.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
-                    throw new IOException("Hãy chọn tệp "+extension+" bên ngoài thư mục dữ liệu của ứng dụng.");
-                Store.WriteAtomic(target,data);
-                return "saved";
+            string file;
+            if(testMode=="--test-upgrade"&&!excel){
+                file=Path.Combine(userRoot,"backup-test.json");
+            }else{
+                using(var dialog=new SaveFileDialog()){
+                    dialog.Title=excel?"Xuất Excel":"Tạo bản sao lưu";
+                    dialog.FileName=name;dialog.Filter=excel?"Excel (*.xlsx)|*.xlsx":"Thư viện (*.json)|*.json";
+                    dialog.DefaultExt=extension.TrimStart('.');dialog.AddExtension=true;
+                    dialog.OverwritePrompt=true;dialog.RestoreDirectory=true;
+                    if(dialog.ShowDialog(this)!=DialogResult.OK)return "cancelled";
+                    file=dialog.FileName;
+                }
             }
+            string target=Path.GetFullPath(file);
+            if(!target.EndsWith(extension,StringComparison.OrdinalIgnoreCase) ||
+               target.StartsWith(db.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Hãy chọn tệp "+extension+" bên ngoài thư mục dữ liệu của ứng dụng.");
+            Store.WriteAtomic(target,data);
+            return "saved";
         }
         async Task TestRecordActions(CoreWebView2 w) {
             string start=await w.ExecuteScriptAsync(@"(()=>{
                 go('history');
-                if(!$('zipUpdate')||!document.querySelector('[data-edit=loan]'))return false;
+                if($('zipUpdate')||!document.querySelector('[data-edit=loan]'))return false;
                 document.querySelector('button.person').click();
                 if(document.querySelector('[data-return]'))return false;
                 document.querySelector('[data-edit=loan]').click();
@@ -241,7 +244,7 @@ namespace ThuVien {
               if(!$('academicYear')||!$('academicYear').value)return false;
               document.querySelector('nav [data-page=campuses]').click();
               if(sites.length!==4||!document.querySelector('.campusTable')||
-                 !document.querySelector('.campusTable').textContent.includes('Trường TH Tân Phước 2'))return false;
+                 !document.querySelector('.campusTable').textContent.includes('Điểm thử số 4'))return false;
               document.querySelector('[data-site-op=add]').click();
               $('siteName').value='Điểm kiểm thử';
               $('saveSite').click();return true;
@@ -505,6 +508,12 @@ namespace ThuVien {
             for(int n=0;n<150;n++){
                 await Task.Delay(100);
                 if(started && await w.ExecuteScriptAsync("document.body.dataset.ready")=="\"true\""){
+                    await w.ExecuteScriptAsync(@"if(needsSchoolSetup){
+                      $('school-name').value='Trường Kiểm thử';
+                      $('setupCampuses').value=['Điểm thử số 1','Điểm thử số 2','Điểm thử số 3','Điểm thử số 4'].join(String.fromCharCode(10));
+                      $('schoolSetupForm').requestSubmit();
+                    }");
+                    await WaitFor(w,"!outstanding&&!needsSchoolSetup&&sites.length===4");
                     if(await w.ExecuteScriptAsync("document.querySelectorAll('nav button').length")!="10")
                         throw new Exception("Missing tabs.");
                     await w.ExecuteScriptAsync("go('borrow');$('pid').value='T1';$('name').value='Mẫu An';$('unit').value='5A1';$('code').value='S1';$('book').value='Sách kiểm tra';$('loan').requestSubmit();");

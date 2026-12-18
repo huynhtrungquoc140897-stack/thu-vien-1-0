@@ -9,6 +9,7 @@ const webview={
   const cut=raw.indexOf('\n'),k=raw.slice(0,cut),body=raw.slice(cut+1);
   let result='OK\n';
   if(k==='load')result+=db;
+  else if(k==='legacy-install')result+='';
   else if(k==='save'){if(fail)result='ERR\nDisk full';else db=body}
   else if(k==='backup'){archivedCopy=body;result+='saved'}
   else if(k==='excel'){excel=Buffer.from(body.split('\n')[1],'base64');result+='saved'}
@@ -29,13 +30,27 @@ const run=async()=>{
  await tick();
  assert.equal(document.body.dataset.ready,'true');assert.equal(data.length,0);
  assert.equal(catalog.size,0);assert.equal(readers.size,0);assert.equal(menu.length,10);
+ assert.equal(needsSchoolSetup,true);assert.deepEqual(sites,[]);assert.equal(school.name,'');
+ assert.match(elem.screen.innerHTML,/Thiết lập thư viện/);
+ assert.doesNotMatch(elem.screen.innerHTML,/Tân Thành|Tân Phước/);
+ const setup=()=>$('schoolSetupForm').onsubmit({preventDefault(){}});
+ fieldValues={name:'  '};setup();await tick();
+ assert.equal(db,'');assert.match($('schoolSetupError').textContent,/tên trường/);
+ fieldValues={name:'Trường Mẫu Dương Liễu'};setup();await tick();
+ assert.equal(needsSchoolSetup,false);assert.equal(JSON.parse(db).school.name,fieldValues.name);
+ assert.deepEqual(JSON.parse(db).campuses,[]);assert.equal(JSON.parse(db).school.phone,'');
+ assert.throws(()=>setupCampuses('Điểm Bắc\n  ĐIỂM  BẮC  '),/bị trùng/);
+ assert.deepEqual(setupCampuses('Điểm Bắc\n\nĐiểm Nam'),['Điểm Bắc','Điểm Nam']);
+ await startDesktop();assert.equal(needsSchoolSetup,false);assert.equal(school.name,fieldValues.name);
+ await commitEdit(()=>{sites=['Điểm thử số 1','Điểm thử số 2','Điểm thử số 3','Điểm thử số 4']},()=>{});
+ console.log('PASS: initial setup takes only the school name, with empty optional fields, and stays completed after reopening.');
  for(const [k] of menu){go(k);assert.ok(elem.screen.innerHTML.length>200)}
  const books=planImport(extractSheet({name:'Sách',rows:[templates.catalog,['001','Tập đọc','Tác giả','Tham khảo'],['001','Trùng mã','','']]},'catalog').rows,'catalog');
  assert.equal(books.add.length,1);assert.equal(books.conflicts,1);
  await commitEdit(()=>catalog.set('001',books.add[0]),()=>{});
  assert.equal(JSON.parse(db).catalog[0].code,'001');
  go('borrow');
- fieldValues={pid:'HS001',name:'Học sinh An',unit:'5A1',campus:'Trường TH Tân Thành 1',code:'001',book:'Tập đọc',date:today,due:day(7)};
+ fieldValues={pid:'HS001',name:'Học sinh An',unit:'5A1',campus:'Điểm thử số 1',code:'001',book:'Tập đọc',date:today,due:day(7)};
  const submit=async()=>{$('loan').onsubmit({preventDefault(){}});await tick()};
  await submit();
  assert.equal(JSON.parse(db).records.length,1);assert.equal(page,'home');
@@ -50,7 +65,7 @@ const run=async()=>{
  assert.equal(db,keep);assert.equal(data.length,1);assert.equal(readers.size,1);
  fail=false;closeModal();await submit();
  assert.equal(data.length,2);assert.equal(JSON.parse(db).readers[1].type,'Giáo viên');
- go('search');assert.equal(rowsFor('search',{grade:'5',campus:'Trường TH Tân Thành 1'}).length,1);
+ go('search');assert.equal(rowsFor('search',{grade:'5',campus:'Điểm thử số 1'}).length,1);
  assert.equal(rowsFor('history',{q:'giao vien binh'}).length,1);
  await saveBackup();assert.equal(JSON.parse(archivedCopy).records.length,2);
  await downloadXlsx([{name:'Lịch sử',rows:reportRows('history',data)}],'test');
@@ -80,7 +95,7 @@ const run=async()=>{
  await makeChange('loan',doneRow.id,{code:'AB12',pid:'HS001',date:day(-1),due:day(6),returned:''});
  assert.equal(data.filter(x=>!x.returned).length,2);
  await makeChange('book','AB12',{code:'AB13',book:'Tên chính xác',author:'An',category:'TN'});
- await makeChange('reader','HS001',{pid:'HS002',name:'An Bình',type:'Học sinh',unit:'4A4',campus:'Trường TH Tân Phước 2'});
+ await makeChange('reader','HS001',{pid:'HS002',name:'An Bình',type:'Học sinh',unit:'4A4',campus:'Điểm thử số 4'});
  await startDesktop();
  assert.equal(data.find(d=>d.code==='AB13').book,'Tên chính xác');
  assert.equal(data.find(d=>d.pid==='HS002').name,'An Bình');
@@ -98,7 +113,7 @@ const run=async()=>{
  assert.equal(rowsFor('catalog',{q:'AB13'})[0].state,'Có sẵn');
  assert.equal(readers.size,2);assert.equal(catalog.size,2);
  await save(prepareRemove('book','AB13'));await save(prepareRemove('reader','HS002'));
- await makeChange('reader',null,{pid:'TA1',name:'Cô Mai',type:'Giáo viên',unit:'Tổ 3',campus:'Trường TH Tân Thành 1'});
+ await makeChange('reader',null,{pid:'TA1',name:'Cô Mai',type:'Giáo viên',unit:'Tổ 3',campus:'Điểm thử số 1'});
  await startDesktop();
  assert.equal(catalog.size,1);assert.ok(!readers.has('HS002'));assert.ok(readers.has('TA1'));
  assert.equal(data.length,1);assert.equal(data[0].id,open.id);
@@ -116,7 +131,7 @@ const run=async()=>{
  assert.equal(ticketLines(data[0]).length,1);
  const oldDbString=db;
  go('borrow');
- const person={pid:'DEMO13',name:'Bạn đọc mẫu',unit:'3A1',campus:'Trường TH Tân Phước 2',date:today,due:day(5)};
+ const person={pid:'DEMO13',name:'Bạn đọc mẫu',unit:'3A1',campus:'Điểm thử số 1',date:today,due:day(5)};
  const items=[{code:'GK01',book:'GK LOP 1'},{code:'GK02',book:'GK LOP 1'},{code:'GK03',book:'GK LOP 1'}];
  assert.throws(()=>prepareTicket(person,[items[0],items[0]]),/hai lần/);
  assert.throws(()=>prepareTicket({...person,due:day(-1)},items),/ngày mượn/);
@@ -125,7 +140,7 @@ const run=async()=>{
  fail=true;await save(created.save);fail=false;closeModal();
  assert.equal(db,oldDbString);assert.ok(!catalog.has('GK01'));assert.equal(journal.length,0);
  await save(created.save);await startDesktop();
- assert.equal(JSON.parse(db).version,5);assert.equal(journal.length,3);
+ assert.equal(JSON.parse(db).version,6);assert.equal(journal.length,3);
  const [one,two,three]=created.lines;
  assert.equal(ticketLines(one).length,3);
  assert.equal(inventory(rowsFor('catalog',{q:'GK LOP 1'}))[0].loaned,3);
@@ -186,7 +201,7 @@ const run=async()=>{
  previous.records.forEach(x=>x.campus=x.pid==='HS001'?'Điểm A':'Điểm D');
  db=JSON.stringify(previous);const frozen=db;
  await startDesktop();
- assert.deepEqual(sites,[...initialCampuses,'Điểm A','Điểm D']);
+ assert.deepEqual(sites,['Điểm A','Điểm D']);
  assert.equal(readers.size,2);assert.equal(data.length,2);assert.equal(db,frozen);
  assert.equal(rowsFor('search',{campus:unassigned}).length,1);
  assert.equal(rowsFor('history',{campus:'Điểm D'}).length,1);
@@ -194,11 +209,12 @@ const run=async()=>{
  assert.throws(()=>campusEdit('delete','Điểm A'),/còn/);
  assert.throws(()=>campusEdit('merge','Điểm A','Điểm A'));
  assert.throws(()=>campusEdit('add','','  '));assert.throws(()=>campusEdit('add','','Tất cả'));
- assert.throws(()=>campusEdit('add','',' TRƯỜNG  TH  Tân Thành 1 '),/đã có/);
+ assert.throws(()=>campusEdit('add','',' ĐIỂM  A '),/đã có/);
  const siteChange=async(...args)=>save(campusEdit(...args).change);
- const dest=initialCampuses[2];
+ const dest='Điểm chuyển đến';
+ await siteChange('add','',dest);const beforeMerge=db;
  fail=true;await siteChange('merge','Điểm A',dest);fail=false;closeModal();
- assert.equal(db,frozen);assert.ok(sites.includes('Điểm A'));assert.equal(readers.get('HS001').campus,'Điểm A');
+ assert.equal(db,beforeMerge);assert.ok(sites.includes('Điểm A'));assert.equal(readers.get('HS001').campus,'Điểm A');
  await siteChange('merge','Điểm A',dest);await startDesktop();assert.ok(!sites.includes('Điểm A'));
  assert.ok(journal[0].action.includes('Gộp'));
  assert.equal(readers.get('HS001').campus,dest);assert.equal(rowsFor('history',{campus:dest}).length,1);
@@ -206,7 +222,7 @@ const run=async()=>{
  await siteChange('rename',dest,'Điểm kiểm tra');await startDesktop();
  assert.equal(readers.get('HS001').campus,'Điểm kiểm tra');assert.equal(siteStats().find(x=>x.name==='Điểm kiểm tra').loans,1);
  assert.equal(reportRows('history',rowsFor('history',{campus:'Điểm kiểm tra'}))[1][4],'Điểm kiểm tra');
- assert.ok(!sites.includes(dest));assert.equal(sites.length,5);
+ assert.ok(!sites.includes(dest));assert.equal(sites.length,2);
  await siteChange('add','','Tên mới');await siteChange('delete','Tên mới');
  assert.ok(!sites.includes('Tên mới'));
  const inputs=[templates.search,['H18','Em B','HS','4A2','ĐIỂM  KIỂM TRA '],['G9','Cô Mai','GV','Khối 2','Điểm X'],['G10','Cô An','GV','Khối 3','điểm  x'],['G9','Trùng','GV','Khối 3','Không thêm']];
@@ -222,7 +238,7 @@ const run=async()=>{
  assert.throws(()=>readBackup({...JSON.parse(db),campuses:[]}));
  assert.throws(()=>readBackup({...JSON.parse(db),campuses:['Điểm X','Điểm X']}));
  await saveBackup();assert.deepEqual(JSON.parse(archivedCopy).campuses,sites);
- console.log('PASS: four schools, v3 custom campus preservation, unassigned readers, merge, rename, linked deletion guard, atomic rollback, Excel, reports and backup.');
+ console.log('PASS: v3 custom campus preservation, unassigned readers, merge, rename, linked deletion guard, atomic rollback, Excel, reports and backup.');
  db=priorDB;await startDesktop();await saveBackup();
 
  // Old loans still appear in the return desk, but not as current-year borrowing.
@@ -296,7 +312,7 @@ const run=async()=>{
  await backupForReset();$('resetWord').value='XOA';$('resetWord').oninput();await finishReset();
  await startDesktop();
  assert.deepEqual(sites,allNames);assert.equal(data.length+readers.size+catalog.size+journal.length,0);
- assert.deepEqual(JSON.parse(db).campuses,allNames);assert.ok(resetPanel().includes('disabled'));
+ assert.deepEqual(JSON.parse(db).campuses,allNames);assert.deepEqual(JSON.parse(db).school,JSON.parse(yearDB).school);assert.ok(resetPanel().includes('disabled'));
  await $('restoreFile').onchange({target:{files:[{size:resetCopy.length,text:async()=>resetCopy}]}});
  closeModal()();await tick();await startDesktop();
  assert.equal(data.length,JSON.parse(yearDB).records.length);assert.equal(rowsFor('return',{q:'S-OLD'}).length,1);

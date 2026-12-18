@@ -1,0 +1,102 @@
+{
+  "version": 5,
+  "schoolLogo": "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAACwBQCdASosACQAPmUskUWkIqGarVQAQAZEoAx0MgAvD41Qq7dKnksihtzKBqcRjgVM+oElFwAA/u6VAd3/voZvR6iNonDKyZnj8OQCnSgWpBNoNJv/xIc+rU/5PY1GQ+xalIMVz0Xn/4tD+4tnv5zDmf6otDgKUOOTfXmcmyq7E/0HzfpqfLb543hz+aZ747AwBMK10i0ZG4hpinDHKfY+VIBq+yZxeZg+apj9BaVtibIatQ4cbq4GYVOzrSnN/0jpuxKwSN3RM9HBlHMAL+n0qgcNoYnNwWu786W4/SvUqLn3MGgfL2A90wAAAA==",
+  "campuses": [
+    "Điểm mẫu số 1",
+    "Điểm mẫu số 2"
+  ],
+  "records": [
+    {
+      "pid": "HS16-MAU",
+      "name": "Học sinh kiểm thử",
+      "type": "Học sinh",
+      "unit": "3A1",
+      "campus": "Điểm mẫu số 1",
+      "code": "S16-A",
+      "book": "Sách vẫn đang mượn",
+      "id": 1000,
+      "ticket": 1000,
+      "date": "2026-10-04",
+      "due": "2026-10-11",
+      "returned": "",
+      "time": "08:12"
+    },
+    {
+      "pid": "GV16-MAU",
+      "name": "Giáo viên kiểm thử",
+      "type": "Giáo viên",
+      "unit": "Tổ 4",
+      "campus": "Điểm mẫu số 2",
+      "code": "S16-B",
+      "book": "Sách đã trả",
+      "id": 1001,
+      "ticket": 1001,
+      "date": "2026-10-04",
+      "due": "2026-10-11",
+      "returned": "2026-10-08",
+      "time": "08:12"
+    }
+  ],
+  "readers": [
+    {
+      "pid": "HS16-MAU",
+      "name": "Học sinh kiểm thử",
+      "type": "Học sinh",
+      "unit": "3A1",
+      "campus": "Điểm mẫu số 1"
+    },
+    {
+      "pid": "GV16-MAU",
+      "name": "Giáo viên kiểm thử",
+      "type": "Giáo viên",
+      "unit": "Tổ 4",
+      "campus": "Điểm mẫu số 2",
+      "photo": "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAACwBQCdASosACQAPmUskUWkIqGarVQAQAZEoAx0MgAvD41Qq7dKnksihtzKBqcRjgVM+oElFwAA/u6VAd3/voZvR6iNonDKyZnj8OQCnSgWpBNoNJv/xIc+rU/5PY1GQ+xalIMVz0Xn/4tD+4tnv5zDmf6otDgKUOOTfXmcmyq7E/0HzfpqfLb543hz+aZ747AwBMK10i0ZG4hpinDHKfY+VIBq+yZxeZg+apj9BaVtibIatQ4cbq4GYVOzrSnN/0jpuxKwSN3RM9HBlHMAL+n0qgcNoYnNwWu786W4/SvUqLn3MGgfL2A90wAAAA==",
+      "phone": "0900 000 016"
+    }
+  ],
+  "catalog": [
+    {
+      "code": "S16-A",
+      "book": "Sách vẫn đang mượn",
+      "author": "Tác giả mẫu",
+      "category": "Tham khảo",
+      "year": "2024",
+      "shelf": "Kệ mẫu",
+      "condition": "",
+      "note": "",
+      "photo": "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAACwBQCdASosACQAPmUskUWkIqGarVQAQAZEoAx0MgAvD41Qq7dKnksihtzKBqcRjgVM+oElFwAA/u6VAd3/voZvR6iNonDKyZnj8OQCnSgWpBNoNJv/xIc+rU/5PY1GQ+xalIMVz0Xn/4tD+4tnv5zDmf6otDgKUOOTfXmcmyq7E/0HzfpqfLb543hz+aZ747AwBMK10i0ZG4hpinDHKfY+VIBq+yZxeZg+apj9BaVtibIatQ4cbq4GYVOzrSnN/0jpuxKwSN3RM9HBlHMAL+n0qgcNoYnNwWu786W4/SvUqLn3MGgfL2A90wAAAA=="
+    },
+    {
+      "code": "S16-B",
+      "book": "Sách đã trả",
+      "author": "Tác giả mẫu",
+      "category": "Tham khảo",
+      "year": "2024",
+      "shelf": "Kệ mẫu",
+      "condition": "",
+      "note": ""
+    },
+    {
+      "code": "S16-C",
+      "book": "Sách chưa mượn",
+      "author": "Tác giả mẫu",
+      "category": "Tham khảo",
+      "year": "2024",
+      "shelf": "Kệ mẫu",
+      "condition": "",
+      "note": ""
+    }
+  ],
+  "journal": [
+    {
+      "when": "2026-10-08 08:12:00",
+      "action": "Trả sách",
+      "subject": "PM-1001",
+      "before": "Đang mượn",
+      "after": "Đã trả"
+    }
+  ],
+  "created": "2026-10-08T10:00:00.000Z",
+  "lastBackup": "Chưa tạo bản sao"
+}

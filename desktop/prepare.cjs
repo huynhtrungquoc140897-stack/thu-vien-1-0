@@ -7,9 +7,9 @@ function patch(a,b){
  s=s.replace(a,()=>b)
 }
 patch('<meta charset="UTF-8">', '<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\'">');
-patch('v1.6.0 — Bản mẫu','v1.6.0');
+patch('v1.7.0 — Bản mẫu','v1.7.0');
 patch('Bản thử • Chỉ dùng dữ liệu mẫu','Ngoại tuyến · Lưu trên máy');
-patch(/<div class="window-right"[^>]*>.*?<\/div>/,'<button type="button" id="zipUpdate">Cập nhật từ ZIP</button>');
+patch(/<div class="window-right"[^>]*>.*?<\/div>/,'');
 patch(/<noscript>.*?<\/noscript>/,'<div class="card">Đang mở sổ thư viện…</div>');
 patch('</style>',[
 '.app{border:0;border-radius:0}.deskNote{background:#f1f7ff;color:#284664;padding:20px;border-radius:12px;margin-top:12px;line-height:1.6}',
@@ -18,7 +18,6 @@ patch('</style>',[
 '#saving span{background:#fff;border:1px solid #ccdff4;border-radius:14px;box-shadow:0 10px 30px #1631531f;color:#15315b;padding:16px 24px}',
 '@media print {#saving{display:none!important}}',
 '</style>'].join('\n'));
-patch("case 'backup':saveBackup();break;", "case 'zipUpdate':chooseUpdate();break;case 'backup':saveBackup();break;");
 patch("if(ev.key==='Escape')closeModal();","if(ev.key==='Escape'&&!outstanding)closeModal();");
 patch('<div id="report"></div>','<div id="report"></div><div id="saving" hidden><span>Đang xử lý…</span></div>');
 patch(/const make=.*?\nfunction seed\(\).*?\nlet data=seed\(\)/,'let data=[]');
@@ -30,13 +29,12 @@ patch(/function downloadXlsx\(sheets,name\).*?\n/,'');
 patch(/function saveBackup\(\)\{[\s\S]*?\n\}\n+(?=\$\('restoreFile'\))/ ,'');
 patch('Dữ liệu thử chỉ có trong phiên này.','Dữ liệu sẽ được lưu trên máy này.');
 patch('Chỉ dùng dữ liệu mẫu. Chọn','Chọn');
-patch('THƯ VIỆN TRƯỜNG TIỂU HỌC · BẢN THỬ','THƯ VIỆN TRƯỜNG TIỂU HỌC');
 patch('Thay dữ liệu thử hiện có bằng','Thay toàn bộ sổ hiện có bằng');
 patch('Giữ danh mục, độc giả và giao dịch trong một tệp JSON để phục hồi sau khi đóng bản thử.','Lưu sách, độc giả, điểm trường, phiếu và nhật ký vào tệp JSON.');
 patch('dữ liệu của phiên này','toàn bộ dữ liệu hiện tại');
 patch('Bản thử chỉ lưu thay đổi trong phiên đang mở. Hãy tạo bản sao lưu trước khi tải lại trang nếu cần giữ dữ liệu thử.','Dữ liệu tự lưu trên tài khoản Windows này. Hãy tạo bản sao lưu trước khi đổi máy hoặc cài lại Windows. Giữ tệp sao lưu ở nơi riêng tư.');
 patch(/^\$\('winlogo'\)\.innerHTML=icon\('book'\);render\(\);[^\n]*\n/m,fs.readFileSync(file('storage.js'),'utf8')+'\n');
-if(/Bản thử|BẢN THỬ|makeDemo|seed\(|bản thử|dữ liệu thử|QA mobile/.test(s))throw Error('Unexpected demo content');
+if(/Bản thử|BẢN THỬ|makeDemo|seed\(|bản thử|dữ liệu thử|QA mobile|Cập nhật từ ZIP|zipUpdate|Trường TH Tân Thành/.test(s))throw Error('Unexpected demo content');
 new Function(s.split('<script>')[1].split('</script>')[0]);
 fs.mkdirSync(file('../build'),{recursive:true});
 fs.writeFileSync(file('../build/ThuVien.html'),s);

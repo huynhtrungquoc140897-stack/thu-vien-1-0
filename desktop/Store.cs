@@ -10,6 +10,8 @@ namespace ThuVien {
     internal sealed class Store : IDisposable {
         internal static readonly UTF8Encoding Utf = new UTF8Encoding(false, true);
         internal const int Limit = 30 * 1024 * 1024;
+        const int LedgerVersion = 6;
+        static readonly string[] SchoolFields={"name","contact","email","phone"};
         readonly FileStream gate;
         internal readonly string Root, FileName;
         string Previous => Path.Combine(Root,"truoc-do.json");
@@ -29,12 +31,16 @@ namespace ThuVien {
             var serializer = new JavaScriptSerializer { MaxJsonLength = Limit, RecursionLimit = 25 };
             var obj = serializer.DeserializeObject(text) as Dictionary<string, object>;
             int version=obj!=null&&obj.ContainsKey("version")?Convert.ToInt32(obj["version"]):0;
-            if ((version!=2&&version!=3&&version!=4&&version!=5) ||
+            if ((version<2||version>LedgerVersion) ||
                 (version>=4&&(!obj.ContainsKey("campuses")||!(obj["campuses"] is object[]))) ||
-                (version==5&&(!obj.TryGetValue("schoolLogo",out var logo)||!(logo is string logoText)||logoText.Length>24000)) ||
+                (version>=5&&(!obj.TryGetValue("schoolLogo",out var logo)||!(logo is string logoText)||logoText.Length>24000)) ||
                 (version>=3&&(!obj.ContainsKey("journal")||!(obj["journal"] is object[]))) ||
                 new []{"records","readers","catalog"}.Any(k => !obj.ContainsKey(k) || !(obj[k] is object[])))
                 throw new InvalidDataException("Tệp dữ liệu không đúng định dạng.");
+            if(version==LedgerVersion&&
+                (!obj.TryGetValue("school",out var value)||!(value is Dictionary<string,object> info)||
+                 SchoolFields.Any(key=>!info.TryGetValue(key,out var field)||!(field is string textField)||textField.Length>180)))
+                throw new InvalidDataException("Thông tin trường trong sổ không hợp lệ.");
         }
         internal string Load() {
             if (!File.Exists(FileName)) {
@@ -56,16 +62,6 @@ namespace ThuVien {
                 if (File.Exists(dest)) File.Replace(temp,dest,previous);
                 else File.Move(temp,dest);
             } finally { if(File.Exists(temp))File.Delete(temp); }
-        }
-        internal void BeforeUpdate() {
-            string current=Load();
-            if(string.IsNullOrEmpty(current))return;
-            string dir=Path.Combine(Root,"TruocCapNhat");
-            Directory.CreateDirectory(dir);
-            string dest=Path.Combine(dir,"ThuVien-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,8)+".json");
-            WriteAtomic(dest,Utf.GetBytes(current));
-            if(File.ReadAllText(dest,Utf)!=current)
-                throw new IOException("Không kiểm tra được bản sao. Đã dừng cập nhật.");
         }
         internal void Save(string text) {
             Validate(text);
@@ -123,11 +119,12 @@ namespace ThuVien {
             var js=new JavaScriptSerializer { MaxJsonLength=Limit, RecursionLimit=25 };
             var next=(Dictionary<string,object>)js.DeserializeObject(empty);
             var source=(Dictionary<string,object>)js.DeserializeObject(snapshot);
-            if(Convert.ToInt32(next["version"])!=5||Convert.ToInt32(source["version"])!=5||
+            if(Convert.ToInt32(next["version"])!=LedgerVersion||Convert.ToInt32(source["version"])!=LedgerVersion||
+                SchoolFields.Any(key=>!Equals(((Dictionary<string,object>)next["school"])[key],((Dictionary<string,object>)source["school"])[key]))||
                 !Equals(next["schoolLogo"],source["schoolLogo"])||
                 new[]{"readers","records","catalog","journal"}.Any(k=>((object[])next[k]).Length!=0)||
                 !((object[])source["campuses"]).SequenceEqual((object[])next["campuses"]))
-                throw new InvalidDataException("Logo trường và danh sách điểm trường phải được giữ nguyên.");
+                throw new InvalidDataException("Thông tin trường, logo và danh sách điểm trường phải được giữ nguyên.");
             using(var input=new FileStream(backupFile,FileMode.Open,FileAccess.Read,FileShare.Read)){
                 if(input.Length!=Utf.GetByteCount(snapshot))throw new IOException("Bản sao đã thay đổi.");
                 using(var reader=new StreamReader(input,Utf,false)){
@@ -141,7 +138,7 @@ namespace ThuVien {
         static void TestReset(string root){
             string folder=Path.Combine(root,"ResetTest");
             string target=Path.Combine(root,"before-reset.json");
-            const string clean="{\"version\":5,\"schoolLogo\":\"\",\"campuses\":[\"Cơ sở thử\"],\"records\":[],\"readers\":[],\"catalog\":[],\"journal\":[]}";
+            const string clean="{\"version\":6,\"school\":{\"name\":\"Trường Kiểm thử\",\"contact\":\"\",\"email\":\"\",\"phone\":\"\"},\"schoolLogo\":\"\",\"campuses\":[\"Cơ sở thử\"],\"records\":[],\"readers\":[],\"catalog\":[],\"journal\":[]}";
             string full=clean.Replace("\"catalog\":[]","\"catalog\":[{\"code\":\"X\",\"book\":\"Mẫu\"}]");
             using(var db=new Store(folder)){
                 db.Save(full);
@@ -170,6 +167,9 @@ namespace ThuVien {
                 try{db.CommitReset(clean);throw new Exception("Changed ledger accepted.");}catch(IOException){}
                 File.WriteAllText(db.FileName,full,Utf);
                 db.OpenLedger();
+                db.PrepareReset(target+"-identity.json",full);
+                try{db.CommitReset(clean.Replace("Trường Kiểm thử","Trường khác"));throw new Exception("School settings changed during reset.");}
+                catch(InvalidDataException){}
                 string last=target+"-final.json";
                 db.PrepareReset(last,full);
                 try{db.CommitReset(clean.Replace("Cơ sở thử","Điểm khác"));throw new Exception("Campus changed.");}
