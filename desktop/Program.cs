@@ -320,6 +320,71 @@ namespace ThuVien {
             if(checkedUI!="true")throw new Exception("Navigation check failed "+checkedUI);
         }
 
+        async Task TestLayout(CoreWebView2 w) {
+            WindowState=FormWindowState.Normal;
+            foreach(var width in new[]{1280,960,704}) {
+                ClientSize=new Size(width,720);
+                await Task.Delay(200);
+                string result=await w.ExecuteScriptAsync(@"(()=>{
+                  const measure=selector=>{
+                   const r=document.querySelector(selector).getBoundingClientRect();
+                   return [r.left,r.top+window.scrollY,r.width,r.height];
+                  };
+                  const stable=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1);
+                  const withinViewport=()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1;
+                  const input=(node,value,composing=false)=>{
+                   node.value=value;
+                   node.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:composing}));
+                  };
+                  const check=(ok,message)=>{if(!ok)throw Error(message+' @ '+innerWidth)};
+                  try {
+                   go('catalog');
+                   showEditor('book');
+                   const field=$('ed-book');
+                   const editor=measure('.editPanel');
+                   input(field,'Sách tiếng Việt có tên dài '.repeat(25));
+                   check(stable(editor,measure('.editPanel'))&&withinViewport(),'add book editor moved');
+                   $('cancel').click();
+
+                   const code='D-TEST',title='Thư viện '+('Tên sách rất dài '.repeat(30))+'Kết thúc';
+                   catalog.set(code,bookInfo({code,book:title,author:'Tên tác giả '.repeat(25),category:'Tham khảo'}));
+                   go('catalog');
+                   const nextRowWidth=()=>document.querySelector('.rows-catalog tbody tr').getBoundingClientRect().width;
+                   const wide=nextRowWidth(),controls=measure('#controls'),app=measure('.window');
+                   const search=$('q');
+                   search.focus();
+                   input(search,'Tên sách rất dài',true);
+                   check(!filters.q,'IME repainted before completion');
+                   search.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
+                   check(rowsFor('catalog').length===1&&Math.abs(nextRowWidth()-wide)<1,'result columns resized');
+                   input(search,'Không có sách này');
+                   check(!rowsFor('catalog').length&&stable(controls,measure('#controls'))&&stable(app,measure('.window')),'no results moved controls');
+                   input(search,'Thư viện');
+                   check(document.activeElement===search&&document.body.contains(search)&&withinViewport(),'search lost focus or overflowed');
+
+                   go('borrow');
+                   const pid=$('pid'),id='TB-TEST';
+                   readers.set(id,{pid:id,name:'Họ và tên '.repeat(45),type:'Học sinh',unit:'5A1',campus:sites[2]});
+                   const loanForm=measure('#loan .section-grid'),box=measure('#name');
+                   input(pid,id);input($('code'),code);
+                   check($('book').value===title&&$('name').value.length>100,'loan did not autofill');
+                   check(stable(loanForm,measure('#loan .section-grid'))&&stable(box,measure('#name'))&&withinViewport(),'loan form moved');
+                   catalog.delete(code);readers.delete(id);
+
+                   go('backup');
+                   check(document.querySelectorAll('.systemAction').length===3&&withinViewport(),'system overflow');
+                   check(['backup','restore','exportAll','clearData'].every(id=>$(id).offsetWidth>0),'system action hidden');
+                   $('clearData').click();
+                   check($('verifyReset')&&withinViewport(),'reset confirmation overflow');
+                   $('cancel').click();
+                   go('home');return true;
+                  }catch(error){return error.message}
+                })()");
+                if(result!="true")throw new Exception("Layout check failed "+result);
+            }
+            Console.WriteLine("PASS: layout, Vietnamese composition, table width, loan autofill and system controls at three window sizes.");
+        }
+
         static async Task WaitFor(CoreWebView2 w,string expression) {
             for(int t=0;t<60;t++){
                 await Task.Delay(100);
@@ -343,7 +408,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); Result=0; Close();return;
+                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); await TestLayout(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");

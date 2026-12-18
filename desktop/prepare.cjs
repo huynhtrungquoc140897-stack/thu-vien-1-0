@@ -7,7 +7,7 @@ function patch(a,b){
  s=s.replace(a,()=>b)
 }
 patch('<meta charset="UTF-8">', '<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\'">');
-patch('v1.5 — Bản mẫu','v1.5');
+patch('v1.5.1 — Bản mẫu','v1.5.1');
 patch('Bản thử • Chỉ dùng dữ liệu mẫu','Ngoại tuyến · Lưu trên máy');
 patch(/<div class="window-right"[^>]*>.*?<\/div>/,'<button type="button" id="zipUpdate">Cập nhật từ ZIP</button>');
 patch(/<noscript>.*?<\/noscript>/,'<div class="card">Đang mở sổ thư viện…</div>');
@@ -32,10 +32,10 @@ patch('Dữ liệu thử chỉ có trong phiên này.','Dữ liệu sẽ đượ
 patch('Chỉ dùng dữ liệu mẫu. Chọn','Chọn');
 patch('THƯ VIỆN TRƯỜNG TIỂU HỌC · BẢN THỬ','THƯ VIỆN TRƯỜNG TIỂU HỌC');
 patch('Thay dữ liệu thử hiện có bằng','Thay toàn bộ sổ hiện có bằng');
-patch('Giữ danh mục, độc giả và giao dịch trong một tệp JSON để phục hồi sau khi đóng bản thử.','Lưu sách, độc giả, điểm trường, phiếu và nhật ký vào tệp JSON. Nên lưu thêm một bản trên USB an toàn.');
+patch('Giữ danh mục, độc giả và giao dịch trong một tệp JSON để phục hồi sau khi đóng bản thử.','Lưu sách, độc giả, điểm trường, phiếu và nhật ký vào tệp JSON.');
 patch('dữ liệu của phiên này','toàn bộ dữ liệu hiện tại');
 patch('Bản thử chỉ lưu thay đổi trong phiên đang mở. Hãy tạo bản sao lưu trước khi tải lại trang nếu cần giữ dữ liệu thử.','Dữ liệu tự lưu trên tài khoản Windows này. Hãy tạo bản sao lưu trước khi đổi máy hoặc cài lại Windows. Giữ tệp sao lưu ở nơi riêng tư.');
-patch(/window\.addEventListener\('resize',fit\);fit\(\);[^\n]*\n/,fs.readFileSync(file('storage.js'),'utf8')+'\n');
+patch(/^\$\('winlogo'\)\.innerHTML=icon\('book'\);render\(\);[^\n]*\n/m,fs.readFileSync(file('storage.js'),'utf8')+'\n');
 if(/Bản thử|BẢN THỬ|makeDemo|seed\(|bản thử|dữ liệu thử|QA mobile/.test(s))throw Error('Unexpected demo content');
 new Function(s.split('<script>')[1].split('</script>')[0]);
 fs.mkdirSync(file('../build'),{recursive:true});

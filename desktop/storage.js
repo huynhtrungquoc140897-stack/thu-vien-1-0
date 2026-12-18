@@ -1,4 +1,4 @@
-const desktopVersion="1.5.0";
+const desktopVersion="1.5.1";
 // Windows host. Only the installed copy connects to the local data file.
 let outstanding=null,locked=false;
 const host=window.chrome&&window.chrome.webview;
@@ -92,14 +92,14 @@ async function startDesktop(){
   document.body.dataset.ready='error';
  }
 }
-window.addEventListener('resize',fit);
-fit();$('winlogo').innerHTML=icon('book');
+$('winlogo').innerHTML=icon('book');
 $('zipUpdate').innerHTML=icon('refresh')+'Cập nhật từ ZIP';
 startDesktop();
 setInterval(()=>{
  if(today!==day()&&!outstanding&&!locked){
   today=day(); header();
-  if(page!=='borrow'&&!$('dialog').innerHTML)render();
+  // Preserve the current form and focus when the date rolls over.
+  if(page==='home'&&!$('dialog').innerHTML)render();
  }
  const t=$('clock').lastElementChild;if(t)t.textContent=nowTime()
 },30000);

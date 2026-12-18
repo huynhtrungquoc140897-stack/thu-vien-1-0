@@ -13,7 +13,7 @@ namespace ThuVien {
         }
         internal static void Check(string root,string zip,string digest) {
             string dir=Path.Combine(root,"Data");
-            var older=new Version(1,4,0,0);
+            var older=new Version(1,5,0,0);
             var pack=UpdatePackage.Inspect(zip,older);
             if(pack.Release!=UpdatePackage.Current)throw new Exception("Installer version and application version differ.");
             MustReject(()=>UpdatePackage.Inspect(zip,UpdatePackage.Current));
