@@ -387,6 +387,55 @@ namespace ThuVien {
             Console.WriteLine("PASS: layout, Vietnamese composition, table width, loan autofill and system controls at three window sizes.");
         }
 
+        async Task TestSidebarArtwork(CoreWebView2 w) {
+            WindowState=FormWindowState.Normal;
+            ClientSize=new Size(1220,710);
+            double zoom=view.ZoomFactor;
+            try {
+                view.ZoomFactor=0.80;
+                await WaitFor(w,"innerWidth>=1060");
+                string result=await w.ExecuteScriptAsync(@"(()=>{
+                 const check=(ok,tag)=>{if(!ok)throw Error(tag+' @ '+innerWidth+'x'+innerHeight)};
+                 const aside=document.querySelector('.side'),art=document.querySelector('.side-art');
+                 const bounds=()=>{
+                  const r=art.getBoundingClientRect();
+                  return [r.x,r.y,r.width,r.height];
+                 };
+                 const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1.1);
+                 try {
+                  menuSize(false);go('home');window.scrollTo(0,0);
+                  const first=bounds();
+                  check(first[2]>0&&first[3]>0,'art missing');
+                  const sys=()=>document.querySelector('nav [data-page=backup]').click();
+                  sys();
+                  // A short dashboard and a long system page must share the same sidebar geometry.
+                  const extra=document.createElement('div');
+                  extra.style.height='120vh';
+                  $('screen').appendChild(extra);
+                  check(page==='backup'&&same(first,bounds()),'art moved when switching to System');
+                  window.scrollTo(0,220);
+                  check(window.scrollY>0&&same(first,bounds()),'art moved when scrolling System');
+                  const navigation=$('nav');
+                  navigation.scrollTop=navigation.scrollHeight;
+                  check(navigation.querySelector('button:last-child').getBoundingClientRect().bottom<=navigation.getBoundingClientRect().bottom+1,'last tab clipped');
+                  const savedScroll=navigation.scrollTop;
+                  render();
+                  check(Math.abs(savedScroll-navigation.scrollTop)<1.1,'menu scroll reset on update');
+                  go('campuses');window.scrollTo(0,0);
+                  check(same(first,bounds())&&aside.getBoundingClientRect().bottom<=innerHeight+1,'art moved in school settings');
+                  $('menuSwitch').click();
+                  check(getComputedStyle(art).display==='none','collapsed menu artwork visible');
+                  $('menuSwitch').click();
+                  check(same(first,bounds()),'art moved after expanding menu');
+                  return true;
+                 }catch(error){return error.message}
+                })()");
+                if(result!="true")throw new Exception("Sidebar layout failed "+result);
+            } finally {
+                view.ZoomFactor=zoom;
+            }
+        }
+
         static async Task WaitFor(CoreWebView2 w,string expression) {
             for(int t=0;t<60;t++){
                 await Task.Delay(100);
@@ -410,7 +459,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); await TestLayout(w); Result=0; Close();return;
+                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); await TestLayout(w); await TestSidebarArtwork(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");

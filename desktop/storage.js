@@ -1,4 +1,4 @@
-const desktopVersion="1.5.1";
+const desktopVersion="1.5.2";
 // Windows host. Only the installed copy connects to the local data file.
 let outstanding=null,locked=false;
 const host=window.chrome&&window.chrome.webview;
