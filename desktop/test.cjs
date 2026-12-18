@@ -18,8 +18,8 @@ const webview={
   queueMicrotask(()=>reply({data:result}));
  }
 };
-const node=()=>({focus(){},style:{},addEventListener(){},setAttribute(){},after(){},querySelector(){return null},value:'',classList:{add(){},remove(){}}});
-global.document={body:{dataset:{},classList:{add(){},remove(){}}},createElement:node,querySelector:node,
+const node=()=>({focus(){},style:{},addEventListener(){},setAttribute(){},after(){},querySelector(){return null},value:'',classList:{add(){},remove(){},toggle(){}}});
+global.document={body:{dataset:{},classList:{add(){},remove(){},toggle(){}}},createElement:node,querySelector:node,
  getElementById:id=>elem[id]??=node(),addEventListener(){},querySelectorAll:()=>[]};
 global.window={chrome:{webview},innerWidth:1200,innerHeight:800,scrollTo(){},addEventListener(){}};
 global.FormData=class{[Symbol.iterator](){return Object.entries(fieldValues)[Symbol.iterator]()}};
@@ -125,7 +125,7 @@ const run=async()=>{
  fail=true;await save(created.save);fail=false;closeModal();
  assert.equal(db,oldDbString);assert.ok(!catalog.has('GK01'));assert.equal(journal.length,0);
  await save(created.save);await startDesktop();
- assert.equal(JSON.parse(db).version,4);assert.equal(journal.length,3);
+ assert.equal(JSON.parse(db).version,5);assert.equal(journal.length,3);
  const [one,two,three]=created.lines;
  assert.equal(ticketLines(one).length,3);
  assert.equal(inventory(rowsFor('catalog',{q:'GK LOP 1'}))[0].loaned,3);

@@ -1,11 +1,11 @@
-const desktopVersion="1.5.3";
+const desktopVersion="1.6.0";
 // Windows host. Only the installed copy connects to the local data file.
 let outstanding=null,locked=false;
 const host=window.chrome&&window.chrome.webview;
 function encodeState(){return JSON.stringify(stateObject())}
 function applyState(x){
  const checkedState=readBackup(x);
- data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;journal=checkedState.events;sites=checkedState.directory;
+ data=checkedState.ledger; catalog=checkedState.repo; readers=checkedState.people;journal=checkedState.events;sites=checkedState.directory;schoolLogo=checkedState.logo;
  lastBackup=typeof x.lastBackup==='string'?x.lastBackup:'Chưa tạo bản sao';
 }
 function saving(value){
@@ -38,6 +38,7 @@ async function commitEdit(edit,success){
  try{
   edit();
   const raw=encodeState();
+  if(new Blob([raw]).size>30*1024*1024)throw Error('Sổ đã chạm giới hạn 30 MB. Hãy bỏ bớt ảnh để tiếp tục lưu.');
   readBackup(JSON.parse(raw));
   await callHost('save',raw);
  }catch(error){

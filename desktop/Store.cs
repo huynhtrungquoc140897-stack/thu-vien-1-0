@@ -29,8 +29,9 @@ namespace ThuVien {
             var serializer = new JavaScriptSerializer { MaxJsonLength = Limit, RecursionLimit = 25 };
             var obj = serializer.DeserializeObject(text) as Dictionary<string, object>;
             int version=obj!=null&&obj.ContainsKey("version")?Convert.ToInt32(obj["version"]):0;
-            if ((version!=2&&version!=3&&version!=4) ||
-                (version==4&&(!obj.ContainsKey("campuses")||!(obj["campuses"] is object[]))) ||
+            if ((version!=2&&version!=3&&version!=4&&version!=5) ||
+                (version>=4&&(!obj.ContainsKey("campuses")||!(obj["campuses"] is object[]))) ||
+                (version==5&&(!obj.TryGetValue("schoolLogo",out var logo)||!(logo is string logoText)||logoText.Length>24000)) ||
                 (version>=3&&(!obj.ContainsKey("journal")||!(obj["journal"] is object[]))) ||
                 new []{"records","readers","catalog"}.Any(k => !obj.ContainsKey(k) || !(obj[k] is object[])))
                 throw new InvalidDataException("Tệp dữ liệu không đúng định dạng.");
@@ -122,10 +123,11 @@ namespace ThuVien {
             var js=new JavaScriptSerializer { MaxJsonLength=Limit, RecursionLimit=25 };
             var next=(Dictionary<string,object>)js.DeserializeObject(empty);
             var source=(Dictionary<string,object>)js.DeserializeObject(snapshot);
-            if(Convert.ToInt32(next["version"])!=4||Convert.ToInt32(source["version"])!=4||
+            if(Convert.ToInt32(next["version"])!=5||Convert.ToInt32(source["version"])!=5||
+                !Equals(next["schoolLogo"],source["schoolLogo"])||
                 new[]{"readers","records","catalog","journal"}.Any(k=>((object[])next[k]).Length!=0)||
                 !((object[])source["campuses"]).SequenceEqual((object[])next["campuses"]))
-                throw new InvalidDataException("Danh sách điểm trường phải được giữ nguyên.");
+                throw new InvalidDataException("Logo trường và danh sách điểm trường phải được giữ nguyên.");
             using(var input=new FileStream(backupFile,FileMode.Open,FileAccess.Read,FileShare.Read)){
                 if(input.Length!=Utf.GetByteCount(snapshot))throw new IOException("Bản sao đã thay đổi.");
                 using(var reader=new StreamReader(input,Utf,false)){
@@ -139,7 +141,7 @@ namespace ThuVien {
         static void TestReset(string root){
             string folder=Path.Combine(root,"ResetTest");
             string target=Path.Combine(root,"before-reset.json");
-            const string clean="{\"version\":4,\"campuses\":[\"Cơ sở thử\"],\"records\":[],\"readers\":[],\"catalog\":[],\"journal\":[]}";
+            const string clean="{\"version\":5,\"schoolLogo\":\"\",\"campuses\":[\"Cơ sở thử\"],\"records\":[],\"readers\":[],\"catalog\":[],\"journal\":[]}";
             string full=clean.Replace("\"catalog\":[]","\"catalog\":[{\"code\":\"X\",\"book\":\"Mẫu\"}]");
             using(var db=new Store(folder)){
                 db.Save(full);

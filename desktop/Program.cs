@@ -441,6 +441,59 @@ namespace ThuVien {
             }
         }
 
+        async Task TestPhotos(CoreWebView2 w) {
+            // Exercise the actual image picker handler with a synthetic PNG, without opening a file dialog.
+            await w.ExecuteScriptAsync(@"window.pickTestPhoto=(wrong=false)=>{
+              const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
+              const ctx=canvas.getContext('2d');ctx.fillStyle='#2475a3';ctx.fillRect(0,0,640,480);
+              ctx.fillStyle='#fff';ctx.fillRect(70,55,240,245);
+              const input=$('photoFile');
+              canvas.toBlob(blob=>{
+                const transfer=new DataTransfer();
+                transfer.items.add(wrong?new File(['test'],'mau.txt',{type:'text/plain'}):new File([blob],'mau.png',{type:'image/png'}));
+                input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+              });
+            };
+            go('campuses');$('editSchoolLogo').click();pickTestPhoto(true);");
+            await WaitFor(w,"$('photoHint').textContent.includes('Chỉ dùng ảnh')");
+            await w.ExecuteScriptAsync("pickTestPhoto();");
+            await WaitFor(w,"!!document.querySelector('#photoPreview img')&&!$('saveSchoolLogo').disabled");
+            await w.ExecuteScriptAsync("$('logoEditor').requestSubmit()");
+            await WaitFor(w,"!outstanding&&validPhoto(schoolLogo,'logo')&&schoolLogo.length>0&&document.querySelector('.brand img').getAttribute('src')===schoolLogo");
+            await w.ExecuteScriptAsync(@"go('catalog');showEditor('book');
+              $('ed-code').value='BIA-TEST';$('ed-book').value='Bìa sách mẫu';pickTestPhoto();");
+            await WaitFor(w,"!!document.querySelector('#photoPreview img')&&!$('submitRecord').disabled");
+            await w.ExecuteScriptAsync("$('recordEditor').requestSubmit()");
+            await WaitFor(w,"!outstanding&&!!catalog.get('BIA-TEST')?.photo&&!!document.querySelector('.rows-catalog img')");
+            await w.ExecuteScriptAsync(@"go('search');showEditor('reader');
+              $('ed-pid').value='GV-MAU';$('ed-name').value='Giáo viên mẫu';
+              $('ed-type').value='Giáo viên';$('ed-type').onchange();
+              $('ed-unit').value='Tổ 4';$('ed-phone').value='+84 901 234 567';pickTestPhoto();");
+            await WaitFor(w,"!!document.querySelector('#photoPreview img')&&!$('submitRecord').disabled&&!$('ed-phone').disabled");
+            await w.ExecuteScriptAsync("$('recordEditor').requestSubmit()");
+            await WaitFor(w,"!outstanding&&!!readers.get('GV-MAU')?.photo&&readers.get('GV-MAU').phone==='+84 901 234 567'");
+            if(!db.Load().Contains("+84 901 234 567")||!db.Load().Contains("data:image/webp;base64,"))
+                throw new Exception("Image or phone missing from the Windows store.");
+            await w.ExecuteScriptAsync("startDesktop()");
+            await WaitFor(w,"!outstanding&&schoolLogo.length>0&&!!catalog.get('BIA-TEST')?.photo&&!!readers.get('GV-MAU')?.photo");
+            string checkedUI=await w.ExecuteScriptAsync(@"(()=>{
+              go('search');selected='GV-MAU';render();
+              if(!document.querySelector('.profile img')||!$('screen').textContent.includes('+84 901 234 567'))return false;
+              const printed=JSON.stringify(reportRows('search',rowsFor('search')));
+              if(printed.includes('data:image')||printed.includes('901 234'))return false;
+              if(freshLedger().schoolLogo!==schoolLogo)return false;
+              go('borrow');$('pid').value='GV-MAU';mode='Giáo viên';render();
+              $('pid').value='GV-MAU';$('pid').oninput();
+              if($('phone').value!=='+84 901 234 567'||!document.querySelector('#loanPortrait img'))return false;
+              go('backup');const bin=document.querySelector('.resetPanel h2 svg').getBoundingClientRect();
+              if(bin.width>21||bin.height>21)return false;
+              go('campuses');$('editSchoolLogo').click();$('removePhoto').click();$('logoEditor').requestSubmit();
+              return true;
+            })()");
+            if(checkedUI!="true")throw new Exception("Photo, contact or reset panel did not render correctly.");
+            await WaitFor(w,"!outstanding&&schoolLogo===''&&document.querySelector('.brand img').getAttribute('src')===defaultSchoolLogo");
+        }
+
         static async Task WaitFor(CoreWebView2 w,string expression) {
             for(int t=0;t<60;t++){
                 await Task.Delay(100);
@@ -464,7 +517,7 @@ namespace ThuVien {
                                 await Task.Delay(100);
                                 if(await w.ExecuteScriptAsync("!outstanding&&data[0].returned===today")=="true"){
                                     if(db.Load().Contains("\"returned\":\"\""))throw new Exception("Return was not saved.");
-                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); await TestLayout(w); await TestSidebarArtwork(w); Result=0; Close();return;
+                                    await TestRecordActions(w); await Test13(w); await Test14(w); await TestNavigation(w); await TestLayout(w); await TestSidebarArtwork(w); await TestPhotos(w); Result=0; Close();return;
                                 }
                             }
                             throw new Exception("Return test timed out.");
