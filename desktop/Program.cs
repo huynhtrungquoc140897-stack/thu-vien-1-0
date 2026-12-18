@@ -419,7 +419,7 @@ namespace ThuVien {
                   if(matchMedia('(forced-colors: none)').matches){
                    const thumb=node=>getComputedStyle(node,'::-webkit-scrollbar-thumb');
                    check(thumb(navigation).backgroundColor==='rgb(145, 181, 220)'&&thumb(navigation).borderTopLeftRadius==='9px','menu scrollbar style missing');
-                   check(thumb(document.documentElement).backgroundColor==='rgb(128, 155, 183)','page scrollbar style missing');
+                   check(getComputedStyle(document.documentElement).scrollbarColor==='rgb(128, 155, 183) rgb(232, 239, 248)','page scrollbar style missing');
                   }
                   navigation.scrollTop=navigation.scrollHeight;
                   check(navigation.querySelector('button:last-child').getBoundingClientRect().bottom<=navigation.getBoundingClientRect().bottom+1,'last tab clipped');

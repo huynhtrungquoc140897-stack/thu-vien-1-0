@@ -564,33 +564,34 @@ select{appearance:none;background:#fff linear-gradient(45deg,transparent 50%,#3d
 }
 /* Match the two vertical scrollbars to their surfaces. Keep system colors in high contrast mode. */
 @media screen and (forced-colors: none) {
- html { --scroll-track: #e8eff8; --scroll-thumb: #809bb7; --scroll-hover: #54779c; }
+ html { scrollbar-color: #809bb7 #e8eff8; scrollbar-width: thin; }
  html .side .nav {
   --scroll-track: #154681;
   --scroll-thumb: #91b5dc;
   --scroll-hover: #c4ddf6;
+  scrollbar-color: auto;
   scrollbar-width: auto;
  }
- html::-webkit-scrollbar, .side .nav::-webkit-scrollbar { width: 12px; }
- html::-webkit-scrollbar-track, .side .nav::-webkit-scrollbar-track {
+ .side .nav::-webkit-scrollbar { width: 12px; }
+ .side .nav::-webkit-scrollbar-track {
   background-color: var(--scroll-track);
  }
- html::-webkit-scrollbar-thumb, .side .nav::-webkit-scrollbar-thumb {
+ .side .nav::-webkit-scrollbar-thumb {
   background: var(--scroll-thumb) padding-box;
   border: 2px solid transparent;
   border-radius: 9px;
  }
- html::-webkit-scrollbar-thumb:hover, .side .nav::-webkit-scrollbar-thumb:hover {
+ .side .nav::-webkit-scrollbar-thumb:hover {
   background-color: var(--scroll-hover);
  }
- html::-webkit-scrollbar-button, .side .nav::-webkit-scrollbar-button {
+ .side .nav::-webkit-scrollbar-button {
   display: none;
   height: 0;
  }
 }
 @media screen and (forced-colors: none) {
  @supports not selector(::-webkit-scrollbar) {
-  html, html .side .nav { scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+  html .side .nav { scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
  }
 }
 /* Keep the navigation and its artwork tied to the viewport, not the height of the active tab. */
