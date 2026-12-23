@@ -35,7 +35,7 @@ Name: "vi"; MessagesFile: "compiler:Default.isl"
 SetupWindowTitle=Cài đặt %1
 SetupAppTitle=Cài đặt Thư viện
 WelcomeLabel1=Cài đặt Quản lý Thư viện
-WelcomeLabel2=Phiên bản 1.7.0 dùng cho máy Windows 64-bit.%n%nChương trình sẽ tạo biểu tượng Thư viện trên màn hình và lưu dữ liệu riêng cho tài khoản Windows này.%n%nHãy đóng Thư viện nếu đang mở, sau đó bấm Cài đặt để tiếp tục.
+WelcomeLabel2=Phiên bản 1.7.0 dùng cho Windows x64. Bộ cài ngoại tuyến sẽ kiểm tra và tự cài Microsoft Edge WebView2 nếu máy còn thiếu.%n%nChương trình sẽ tạo biểu tượng Thư viện trên màn hình và lưu dữ liệu riêng cho tài khoản Windows này.%n%nHãy đóng Thư viện nếu đang mở, sau đó bấm Cài đặt để tiếp tục.
 ButtonNext=&Cài đặt
 ButtonInstall=&Cài đặt
 ButtonCancel=&Hủy
@@ -49,6 +49,8 @@ FinishedLabelNoIcons=Đã cài [name]. Bấm Hoàn tất để kết thúc.
 UninstallAppTitle=Gỡ cài đặt Thư viện
 ConfirmUninstall=Gỡ %1 khỏi máy này? Dữ liệu thư viện vẫn được giữ lại.
 UninstalledAll=Đã gỡ %1. Dữ liệu thư viện vẫn được giữ lại.
+
+#include "..\packaging\webview2.iss"
 
 [Files]
 Source: "..\build\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'desktop/**'
+      - 'packaging/**'
       - 'index.html'
       - '.github/workflows/thu-vien-windows.yml'
 permissions:

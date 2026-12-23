@@ -25,6 +25,7 @@ function Build-LibraryInstaller([string]$source) {
     }
     $guide = (Get-Content desktop/Huong-dan.txt -Raw -Encoding utf8) -replace "\r?\n",[Environment]::NewLine
     Set-Content release/Huong-dan.txt $guide -NoNewline -Encoding utf8BOM
+    if ($source -eq $sourceRoot) { & ./packaging/webview2.ps1 }
     & $iscc /Qp desktop/setup.iss
     if ($LASTEXITCODE) { throw 'Failed to compile installer' }
   } finally { Pop-Location }
@@ -36,7 +37,8 @@ function Invoke-LibraryTestProcess([string]$exePath,[string]$optionText) {
   if ($exePath.EndsWith('ThuVien.exe')) { $redirect.RedirectStandardError = $stderrFile }
   $proc = Start-Process -FilePath $exePath -ArgumentList $optionText -PassThru @redirect
   try {
-    if (!$proc.WaitForExit(90000)) { $proc.Kill(); throw "$exePath timed out" }
+    $waitMs = if ($exePath.EndsWith('Setup.exe')) { 300000 } else { 90000 }
+    if (!$proc.WaitForExit($waitMs)) { $proc.Kill(); throw "$exePath timed out" }
     $proc.WaitForExit()
     if ($proc.ExitCode -ne 0) {
       if (Test-Path -LiteralPath $stderrFile) { Get-Content -LiteralPath $stderrFile | Write-Host }
@@ -79,7 +81,11 @@ $upgradeInstall = Join-Path $workRoot "ThuVienUpgrade-$upgradeId"
 $silent = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
 
 try {
-  Invoke-LibraryTestProcess $installer ($silent+' /DIR="'+$freshInstall+'"')
+  # Exercise extraction and execution even on hosted images with a preinstalled runtime.
+  $repairLog = Join-Path $workRoot "repair-$freshId.log"
+  Invoke-LibraryTestProcess $installer ($silent+' /REPAIRWEBVIEW2=1 /LOG="'+$repairLog+'" /DIR="'+$freshInstall+'"')
+  if (!(Select-String -LiteralPath $repairLog -SimpleMatch 'WebView2 available after offline installer.' -Quiet)) { throw 'Offline runtime installation path not exercised' }
+  Write-Host 'PASS embedded Microsoft installer ran and the x64 WebView2 API returned a runtime version.'
   if (Test-Path -LiteralPath "$freshInstall/legacy-install.flag") { throw 'A clean installation was marked as an upgrade.' }
   Invoke-LibraryTestProcess "$freshInstall/ThuVien.exe" "--test-fresh $freshId"
   Invoke-LibraryTestProcess "$freshInstall/ThuVien.exe" "--test-reopen $freshId"
@@ -99,7 +105,10 @@ try {
   $priorDigest = (Get-FileHash -LiteralPath $ledger -Algorithm SHA256).Hash
 
   # Use Setup the same way as an existing user: no uninstall and no replacement installation directory.
-  Invoke-LibraryTestProcess $installer $silent
+  $skipLog = Join-Path $workRoot "skip-$upgradeId.log"
+  Invoke-LibraryTestProcess $installer ($silent+' /LOG="'+$skipLog+'"')
+  if (!(Select-String -LiteralPath $skipLog -SimpleMatch 'WebView2 available; skipping offline installer.' -Quiet)) { throw 'Expected to reuse the installed runtime' }
+  Write-Host 'PASS existing WebView2 was reused.'
   $newVersion = (Get-Item -LiteralPath "$upgradeInstall/ThuVien.exe").VersionInfo.FileVersion
   if ($newVersion.Trim() -ne '1.7.0.0') { throw "Setup did not update the previous installation directory: $newVersion" }
   if (!(Test-Path -LiteralPath "$upgradeInstall/legacy-install.flag")) { throw 'The old installation was not detected.' }

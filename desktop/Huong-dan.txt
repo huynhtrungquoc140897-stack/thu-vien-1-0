@@ -3,7 +3,7 @@ Tác giả phần mềm – Huỳnh Trung Quốc
 Hướng dẫn dùng trên Windows 11 64-bit
 
 1. Cài đặt
-Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở biểu tượng Thư viện trên màn hình. Chương trình dùng WebView2 có sẵn trên đa số máy Windows 11. Máy thiếu thành phần này cần được bổ sung Microsoft Edge WebView2 Runtime x64. Khi vận hành, phần mềm dùng tệp cục bộ và không cần Internet, máy chủ, GitHub hoặc Visual Studio.
+Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở biểu tượng Thư viện trên màn hình. Bộ cài ngoại tuyến đã kèm Microsoft Edge WebView2 Runtime x64. Nếu máy thiếu WebView2, hãy đợi bộ cài tự bổ sung. Máy cần Windows x64 với .NET Framework 4.8. Nếu đang dùng bản 1.7.0 báo thiếu WebView2, đóng thông báo và chạy lại bộ cài ngoại tuyến bằng đúng tài khoản Windows đang dùng. Không gỡ phần mềm. Nếu có sổ nhưng ứng dụng chưa mở được, hãy sao chép thư mục %LOCALAPPDATA%\ThuVienTanThanh\Data ra nơi an toàn trước khi cài đè. Khi vận hành, phần mềm dùng tệp cục bộ và không cần Internet, máy chủ, GitHub hoặc Visual Studio.
 
 Các mục trên thanh bên được xếp theo công việc. Mượn sách, Trả sách và Lịch sử mượn trả dùng tại quầy. Tra cứu độc giả, Danh mục sách và Cài đặt trường dùng để quản lý danh sách. Thống kê dùng để báo cáo, Nhật ký thao tác dùng để kiểm tra thay đổi, Hệ thống dùng để sao lưu hoặc phục hồi. Nếu đang nhập phiếu, chọn Hủy khi có cảnh báo để tiếp tục nhập.
 
