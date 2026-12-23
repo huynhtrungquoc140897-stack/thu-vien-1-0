@@ -7,7 +7,7 @@ function patch(a,b){
  s=s.replace(a,()=>b)
 }
 patch('<meta charset="UTF-8">', '<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\'">');
-patch('v1.7.0 — Bản mẫu','v1.7.0');
+patch('v1.7.1 — Bản mẫu','v1.7.1');
 patch('Bản thử • Chỉ dùng dữ liệu mẫu','Ngoại tuyến · Lưu trên máy');
 patch(/<div class="window-right"[^>]*>.*?<\/div>/,'');
 patch(/<noscript>.*?<\/noscript>/,'<div class="card">Đang mở sổ thư viện…</div>');

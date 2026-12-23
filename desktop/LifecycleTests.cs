@@ -85,13 +85,23 @@ namespace ThuVien {
                 "&&sites.includes('Điểm Hoa Ban')&&data.length===1&&!!data[0].returned&&$('brandSchool').textContent===school.name",
                 "School identity, campuses or circulation did not survive reopening.");
             await WaitFor(w,"document.querySelector('.brand img').naturalWidth>0&&document.querySelector('.brand img').getAttribute('src')===schoolLogo");
+            await w.ExecuteScriptAsync(@"go('history');window.excelResult='';(async()=>{
+                const detail={name:'Lịch sử',rows:reportRows('history',data),signer:transactionSigner(data)};
+                await downloadXlsx([detail],'ThuVien');
+                const imported=await unpackXlsx(workbookBlob([{name:'Sách',rows:reportRows('catalog',rowsFor('catalog'))}]));
+                window.excelResult=extractSheet(imported[0],'catalog').rows.length===1?'ok':'error';
+            })().catch(()=>window.excelResult='error')");
+            await WaitFor(w,"!outstanding&&window.excelResult==='ok'");
+            string xlsx=Path.Combine(userRoot,"Báo cáo, mượn trả.xlsx");
+            if(!File.Exists(xlsx)||new FileInfo(xlsx).Length<500)throw new Exception("Excel export failed.");
             foreach(bool returned in new[]{false,true}) {
                 string pdf=Path.Combine(userRoot,returned?"phieu-tra-mau.pdf":"phieu-muon-mau.pdf");
                 await w.ExecuteScriptAsync("customPrint=receiptHTML(data[0],"+(returned?"true":"false")+");preparePrint();");
                 await Require(w,@"document.querySelector('#report .schoolPrintName').textContent===school.name&&
                      document.querySelector('#report .schoolPrintBrand img').getAttribute('src')===schoolLogo&&
                      !$('report').textContent.includes(school.email)&&!$('report').textContent.includes(school.phone)&&
-                     !$('report').textContent.includes(school.contact)", "School name, logo or contact privacy on printed slips was incorrect.");
+                     document.querySelector('#report .managerSign').textContent===school.contact&&
+                     document.querySelector('#report .readerSign').textContent===data[0].name", "School name, logo or contact privacy on printed slips was incorrect.");
                 await WaitFor(w,"document.querySelector('#report .schoolPrintBrand img').naturalWidth>0");
                 if(!await w.PrintToPdfAsync(pdf)||!File.Exists(pdf))
                     throw new Exception("WebView2 failed to render the sample slip to PDF.");

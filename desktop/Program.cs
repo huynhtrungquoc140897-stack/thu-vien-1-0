@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Reflection;
 using System.Drawing;
 using System.Threading.Tasks;
@@ -156,10 +157,25 @@ namespace ThuVien {
             finally{busy=false;}
             if(!IsDisposed)view.CoreWebView2.PostWebMessageAsString(answer);
         }
+        [DllImport("shell32.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+        static extern int SHParseDisplayName(string path, IntPtr context, out IntPtr item, uint attributes, IntPtr result);
+        [DllImport("shell32.dll", ExactSpelling=true)]
+        static extern int SHOpenFolderAndSelectItems(IntPtr item, uint count, IntPtr children, uint flags);
+        static bool SelectInExplorer(string path) {
+            IntPtr item=IntPtr.Zero;
+            try {
+                if(!File.Exists(path)||SHParseDisplayName(path,IntPtr.Zero,out item,0,IntPtr.Zero)<0||item==IntPtr.Zero)return false;
+                // A full item PIDL and zero children select the file in its containing folder.
+                return SHOpenFolderAndSelectItems(item,0,IntPtr.Zero,0)==0;
+            } catch(Exception) { return false; }
+            finally { if(item!=IntPtr.Zero)Marshal.FreeCoTaskMem(item); }
+        }
         string Export(string name,byte[] data,bool excel) {
             string extension=excel?".xlsx":".json";
             string file;
-            if(testMode=="--test-upgrade"&&!excel){
+            if(testMode=="--test-reopen"&&excel){
+                file=Path.Combine(userRoot,"Báo cáo, mượn trả.xlsx");
+            }else if(testMode=="--test-upgrade"&&!excel){
                 file=Path.Combine(userRoot,"backup-test.json");
             }else{
                 using(var dialog=new SaveFileDialog()){
@@ -176,6 +192,14 @@ namespace ThuVien {
                target.StartsWith(db.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
                 throw new IOException("Hãy chọn tệp "+extension+" bên ngoài thư mục dữ liệu của ứng dụng.");
             Store.WriteAtomic(target,data);
+            // Opening Explorer is optional. A shell failure must never invalidate a completed backup.
+            if(!testing || (testMode=="--test-reopen"&&excel)) {
+                bool selected=SelectInExplorer(target);
+                if(testing)File.WriteAllText(Path.Combine(userRoot,"explorer-result.txt"),selected?"accepted":"unavailable");
+                else if(!selected)MessageBox.Show(this,"Đã lưu tệp tại:\r\n"+target+
+                    "\r\n\r\nWindows chưa mở được thư mục. Bạn có thể mở theo đường dẫn trên.",
+                    "Đã lưu tệp",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            }
             return "saved";
         }
         async Task TestRecordActions(CoreWebView2 w) {

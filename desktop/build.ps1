@@ -89,10 +89,12 @@ try {
   if (Test-Path -LiteralPath "$freshInstall/legacy-install.flag") { throw 'A clean installation was marked as an upgrade.' }
   Invoke-LibraryTestProcess "$freshInstall/ThuVien.exe" "--test-fresh $freshId"
   Invoke-LibraryTestProcess "$freshInstall/ThuVien.exe" "--test-reopen $freshId"
+  $shellResult = (Get-Content -LiteralPath "$freshRoot/explorer-result.txt" -Raw).Trim()
+  Write-Host "PASS saved XLSX and imported a signed catalog. Explorer selection request: $shellResult"
   if (!(Test-Path -LiteralPath "$freshRoot/phieu-muon-mau.pdf") -or !(Test-Path -LiteralPath "$freshRoot/phieu-tra-mau.pdf")) {
     throw 'Fresh installation did not render both kinds of slip.'
   }
-  Write-Host 'PASS fresh install: blank onboarding, only school name required, saved school and logo shown after relaunch, loan and return PDFs with branding and without contact details.'
+  Write-Host 'PASS fresh install: blank onboarding, only school name required, saved school and logo shown after relaunch, loan and return PDFs with branding, manager and reader names, without email and phone.'
   Invoke-LibraryTestProcess "$freshInstall/ThuVien.exe" '--test'
   Invoke-LibraryTestProcess "$freshInstall/unins000.exe" $silent
 
@@ -110,7 +112,7 @@ try {
   if (!(Select-String -LiteralPath $skipLog -SimpleMatch 'WebView2 available; skipping offline installer.' -Quiet)) { throw 'Expected to reuse the installed runtime' }
   Write-Host 'PASS existing WebView2 was reused.'
   $newVersion = (Get-Item -LiteralPath "$upgradeInstall/ThuVien.exe").VersionInfo.FileVersion
-  if ($newVersion.Trim() -ne '1.7.0.0') { throw "Setup did not update the previous installation directory: $newVersion" }
+  if ($newVersion.Trim() -ne '1.7.1.0') { throw "Setup did not update the previous installation directory: $newVersion" }
   if (!(Test-Path -LiteralPath "$upgradeInstall/legacy-install.flag")) { throw 'The old installation was not detected.' }
   if ((Get-FileHash -LiteralPath $ledger -Algorithm SHA256).Hash -ne $priorDigest) { throw 'Setup wrote to the test ledger.' }
   Invoke-LibraryTestProcess "$upgradeInstall/ThuVien.exe" "--test-upgrade $upgradeId"
@@ -130,7 +132,7 @@ Set-Content release/SHA256.txt "$sha  ThuVien-Setup.exe" -Encoding ascii
 Write-Host "Installer SHA256: $sha"
 if ($env:GITHUB_STEP_SUMMARY) {
   @"
-### Thư viện 1.7.0 cho Windows x64
+### Thư viện 1.7.1 cho Windows x64
 
 - Cài mới, thiết lập trường mẫu, mở lại và kết xuất PDF phiếu mượn lẫn phiếu trả.
 - Cài đè từ 1.6.0, đối chiếu sổ cũ, thử sao lưu và phục hồi từ JSON.

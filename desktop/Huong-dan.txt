@@ -1,6 +1,11 @@
-QUẢN LÝ THƯ VIỆN 1.7.0
+QUẢN LÝ THƯ VIỆN 1.7.1
 Tác giả phần mềm – Huỳnh Trung Quốc
 Hướng dẫn dùng trên Windows 11 64-bit
+
+Điểm mới trong bản 1.7.1
+Nhập Người phụ trách một lần trong Cài đặt trường → Sửa thông tin trường. Tên được điền dưới chỗ ký trên báo cáo và phiếu. Phiếu trả dùng tên độc giả đã mượn trên phiếu. Báo cáo giao dịch của riêng một độc giả có sẵn tên ở bên trái. Báo cáo chung để tên từng người theo dòng và có phần ký của người phụ trách ở cuối.
+Khi xuất Excel, tải tệp mẫu hoặc tạo bản sao lưu JSON, Windows mở thư mục và chọn tệp vừa lưu. Nếu Windows không mở được thư mục, ứng dụng sẽ thông báo đường dẫn.
+Báo cáo Excel lấy tên đơn vị từ Cài đặt trường → Sửa thông tin trường → Tên trường. Nếu trường chưa đặt tên, báo cáo chừa chỗ để điền. Tên đơn vị, quốc hiệu và tiêu ngữ xuất hiện trên từng trang tính. Các tệp Tải mẫu vẫn bắt đầu bằng tên cột ở dòng 1 để thuận tiện nhập liệu.
 
 1. Cài đặt
 Chạy ThuVien-Setup.exe, chọn Cài đặt rồi Hoàn tất. Lần sau mở biểu tượng Thư viện trên màn hình. Bộ cài ngoại tuyến đã kèm Microsoft Edge WebView2 Runtime x64. Nếu máy thiếu WebView2, hãy đợi bộ cài tự bổ sung. Máy cần Windows x64 với .NET Framework 4.8. Nếu đang dùng bản 1.7.0 báo thiếu WebView2, đóng thông báo và chạy lại bộ cài ngoại tuyến bằng đúng tài khoản Windows đang dùng. Không gỡ phần mềm. Nếu có sổ nhưng ứng dụng chưa mở được, hãy sao chép thư mục %LOCALAPPDATA%\ThuVienTanThanh\Data ra nơi an toàn trước khi cài đè. Khi vận hành, phần mềm dùng tệp cục bộ và không cần Internet, máy chủ, GitHub hoặc Visual Studio.
@@ -58,7 +63,7 @@ Chọn Thống kê → Năm học (01/09 đến 31/08), Tất cả năm học, T
 Nhật ký thao tác ghi nhận thao tác từ bản 1.3. Bấm từng dòng để xem trước và sau thay đổi. Có thể tìm mã, tên, lọc thao tác hoặc xuất Excel. Nhật ký lưu cùng sổ, gồm cả thông tin cũ đã sửa hoặc xóa. Phục hồi thay cả sổ và nhật ký bằng nội dung của tệp, sau đó ghi một dòng phục hồi. Hãy bảo vệ các tệp này như sổ thư viện. Nhật ký trên máy không xác định người thao tác và không có chức năng chống sửa tệp từ bên ngoài.
 
 12. Tương thích sổ cũ và bản sao lưu
-Bản 1.7.0 đọc sổ và bản sao JSON từ bản 1.6.0, giữ ảnh bìa, ảnh độc giả và số điện thoại giáo viên đã nhập. Khi lưu thay đổi, sổ dùng định dạng chứa thông tin trường. Nếu quay lại bản cũ, cần dùng bản sao tương ứng tạo trước khi nâng cấp. Hãy giữ tệp sao lưu trước khi cập nhật ở nơi riêng.
+Bản 1.7.1 đọc sổ và bản sao JSON từ bản 1.6.0, giữ ảnh bìa, ảnh độc giả và số điện thoại giáo viên đã nhập. Khi lưu thay đổi, sổ dùng định dạng chứa thông tin trường. Nếu quay lại bản cũ, cần dùng bản sao tương ứng tạo trước khi nâng cấp. Hãy giữ tệp sao lưu trước khi cập nhật ở nơi riêng.
 Phục hồi từ JSON sẽ thay sổ hiện tại bằng dữ liệu trong tệp, gồm cả thông tin trường nếu có. Kiểm tra số lượng và tạo bản sao riêng của sổ đang dùng trước khi xác nhận.
 
 13. Quản lý điểm trường

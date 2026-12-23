@@ -70,6 +70,23 @@ const run=async()=>{
  await saveBackup();assert.equal(JSON.parse(archivedCopy).records.length,2);
  await downloadXlsx([{name:'Lịch sử',rows:reportRows('history',data)}],'test');
  assert.equal(excel.readUInt32LE(0),0x04034b50);
+ const managerBefore=school.contact;
+ school.contact='Nguyễn Trà & Hoa';
+ const signedSheet={name:'Mượn trả',rows:reportRows('history',[data[0]]),signer:transactionSigner([data[0]])};
+ const signedXML=excelWorksheet(signedSheet);
+ for(const token of ['TRƯỜNG MẪU DƯƠNG LIỄU','CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM','Độc lập - Tự do - Hạnh phúc','Nguyễn Trà &amp; Hoa','autoFilter ref="A5:Q6"','topLeftCell="A6"'])assert.ok(signedXML.includes(token),token);
+ assert.equal(signedXML.split(xmlEscape(data[0].name)).length,3);
+ assert.equal(transactionSigner(data),null);
+ for(const isReturn of [true,false]){
+  const x=data.find(d=>d.returned);
+  const html=receiptHTML(x,isReturn);
+  assert.ok(html.includes('Người '+(isReturn?'trả':'mượn')+' sách'));
+  assert.ok(html.includes('class="readerSign">'+e(x.name))&&html.includes('class="managerSign">Nguyễn Trà &amp; Hoa'));
+ }
+ const template=excelWorksheet({template:true,rows:[templates.catalog]});
+ assert.ok(template.includes('autoFilter ref="A1:G1"')&&!template.includes('THƯ VIỆN'));
+ school.contact=managerBefore;
+ console.log('PASS: exported unit and motto, filters, import template, single reader and manager signature names.');
  // Correct a returned record from the profile and from the history list.
  const prior=JSON.parse(db),open=data.find(d=>!d.returned),doneRow=data.find(d=>d.returned);
  const stamp=JSON.stringify(data);
