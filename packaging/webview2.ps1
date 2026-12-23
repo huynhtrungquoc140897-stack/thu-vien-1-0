@@ -11,5 +11,5 @@ if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.GetNameInfo('SimpleName',
 }
 Write-Host "Validated x64 offline WebView2: $($sig.SignerCertificate.Subject) / SHA256 $((Get-FileHash $runtime).Hash)"
 $cscPath = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-& $cscPath /nologo /target:winexe /platform:x64 /out:build/RuntimeProbe.exe packaging/RuntimeProbe.cs
+& $cscPath /nologo /target:winexe /platform:x64 '/out:build\RuntimeProbe.exe' '.\packaging\RuntimeProbe.cs'
 if ($LASTEXITCODE) { throw 'Could not build RuntimeProbe' }
